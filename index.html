@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Libération — Paris 1944</title>
+<meta name="description" content="An original run-and-gun arcade game: two French Resistance fighters liberate Paris, August 1944. Art by Nano Banana 3, lit in WebGL. Plays in the browser.">
+<meta property="og:title" content="Libération — Paris 1944">
+<meta property="og:description" content="An original run-and-gun arcade game: two French Resistance fighters liberate Paris, August 1944. Plays in the browser.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://rnaud.github.io/liberation-1944/">
+<meta property="og:image" content="https://rnaud.github.io/liberation-1944/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Libération — Paris 1944">
+<meta name="twitter:description" content="An original run-and-gun arcade game set in Paris, August 1944. Plays in the browser.">
+<meta name="twitter:image" content="https://rnaud.github.io/liberation-1944/og.png">
+<style>
+  html, body { margin:0; height:100%; background:#0d0a10; overflow:hidden; }
+  body { display:flex; align-items:center; justify-content:center; }
+  canvas { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
+  #touch { display:none; position:fixed; inset:0; pointer-events:none; user-select:none; -webkit-user-select:none; touch-action:none; }
+  #touch .dpad, #touch button { pointer-events:auto; touch-action:none; }
+  #touch .dpad { position:absolute; left:4vmin; bottom:6vmin; width:34vmin; height:34vmin; border-radius:50%;
+    background:radial-gradient(circle, rgba(255,255,255,.10) 0 30%, rgba(255,255,255,.18) 31% 100%); border:2px solid rgba(255,207,92,.45); }
+  #touch .dpad::before, #touch .dpad::after { content:''; position:absolute; left:50%; top:50%; background:rgba(255,255,255,.35); transform:translate(-50%,-50%); }
+  #touch .dpad::before { width:62%; height:20%; } #touch .dpad::after { width:20%; height:62%; }
+  #touch .btns { position:absolute; right:4vmin; bottom:6vmin; width:40vmin; height:34vmin; }
+  #touch button { position:absolute; width:15vmin; height:15vmin; border-radius:50%; border:2px solid rgba(255,207,92,.6); background:rgba(26,16,32,.55);
+    color:#ffcf5c; font:bold 3vmin system-ui, sans-serif; }
+  #touch button.on { background:rgba(255,207,92,.45); color:#1a1020; }
+  #touch [data-act=fire] { right:0; bottom:0; } #touch [data-act=jump] { right:17vmin; bottom:4vmin; } #touch [data-act=bomb] { right:6vmin; bottom:17vmin; }
+  #touch [data-act=start] { right:0; top:-48vh; width:12vmin; height:7vmin; border-radius:3vmin; font-size:2.4vmin; }
+</style>
+</head>
+<body>
+<canvas id="game" width="480" height="270"></canvas>
+<div id="touch"><div class="dpad"></div><div class="btns"><button data-act="fire">FEU</button><button data-act="jump">SAUT</button><button data-act="bomb">MOLO</button><button data-act="start">START</button></div></div>
+<script type="module" src="js/main.js?v=5"></script>
+</body>
+</html>
