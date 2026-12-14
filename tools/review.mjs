@@ -40,7 +40,7 @@ await inGame(async page=>{
   }
   console.log('Two-player keyboard, hit-stop, controller and touch mappings passed.');
   for(let mi=0;mi<7;mi++){
-    for (const section of ['start','street','door','finish']) {
+    for (const section of ['start','street','door','post','finish']) {
       const {frames,label}=await page.evaluate(async ({mi,section})=>{
         const L=window.__lib,G=L.G;
         const modules=new URL(document.querySelector('script[type=module]').src);
@@ -48,9 +48,9 @@ await inGame(async page=>{
         const {doorX}=await import('./js/album.js'+modules.search);
         window.__bot=null;
         L.start(section!=='street');L.mission(mi);L.god();
-        const x={start:0,street:Math.floor(G.mission.end*.48),door:doorX()-144,finish:G.mission.end-world.W}[section];
+        const x={start:0,street:Math.floor(G.mission.end*.48),post:G.stage.post.x-330,door:doorX()-144,finish:G.mission.end-world.W}[section];
         if(x)L.warp(x);
-        tick(section==='finish' ? mi===6?513:162 :125);
+        tick(section==='post'?20:section==='finish' ? mi===6?513:162 :125);
         const strip=document.createElement('canvas');
         strip.width=6*world.W;strip.height=5*world.H;
         const ctx=strip.getContext('2d');
@@ -60,6 +60,7 @@ await inGame(async page=>{
           k.right=section!=='door' || (id===0 && G.players[0].x<doorX()-19);
           if(section==='door' && id===1)k.left=G.players[1].x>doorX()-94;
           if(section==='door')return;
+          if(section==='post'){k.right=id===1;k.fire=id===0 && t>50;return}
           k.roll=section==='start' && t===0 && !id;
           k.fire=true;
           k.jump=t>16+15*id && t<45+15*id;

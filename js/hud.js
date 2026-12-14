@@ -1,11 +1,11 @@
 // HUD, banners, title, tally, game over and the ending.
-import { G, W, H } from './world.js?v=18';
-import { S, IMG, ui } from './assets.js?v=18';
-import { drawText, drawTextC, textWidth } from './font.js?v=18';
-import { nearbyGrenade } from './actions.js?v=18';
-import { WEAPONS } from './player.js?v=18';
-import { TYPES } from './types.js?v=18';
-import { p2Joined, contextAction } from './input.js?v=18';
+import { G, W, H } from './world.js?v=19';
+import { S, IMG, ui } from './assets.js?v=19';
+import { drawText, drawTextC, textWidth } from './font.js?v=19';
+import { nearbyGrenade } from './actions.js?v=19';
+import { WEAPONS } from './player.js?v=19';
+import { TYPES } from './types.js?v=19';
+import { p2Joined, contextAction } from './input.js?v=19';
 
 const ctx = () => G.ctx;
 function panel(x, y, w, h) { const c = ctx(); c.fillStyle = 'rgba(20,14,24,0.72)'; c.fillRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); }

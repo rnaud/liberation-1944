@@ -1,23 +1,23 @@
 // LIBÉRATION — Paris, août 1944. An original run-and-gun: two Resistance fighters, seven missions, Montmartre to the Eiffel Tower.
-import { resetActions } from './actions.js?v=18';
-import { G, W, H, GROUND, propTop, addScore } from './world.js?v=18';
-import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=18';
-import { loadAll, spr } from './assets.js?v=18';
-import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=18';
-import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=18';
-import { TYPES } from './types.js?v=18';
-import { updateParts, drawParts, shadow } from './fx.js?v=18';
-import { updateProps, drawProps } from './props.js?v=18';
-import { updatePending, updateBullets, drawBullets } from './combat.js?v=18';
-import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=18';
-import { drawMachinery } from './enemies.js?v=18';
-import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=18';
-import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=18';
-import { drawTextC } from './font.js?v=18';
-import { holdSummit, drawWater } from './events.js?v=18';
-import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=18';
-import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=18';
-import { Dual, initGL, present, lightCount } from './lighting.js?v=18';
+import { resetActions } from './actions.js?v=19';
+import { G, W, H, GROUND, propTop, addScore } from './world.js?v=19';
+import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=19';
+import { loadAll, spr } from './assets.js?v=19';
+import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=19';
+import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=19';
+import { TYPES } from './types.js?v=19';
+import { updateParts, drawParts, shadow } from './fx.js?v=19';
+import { updateProps, drawProps } from './props.js?v=19';
+import { updatePending, updateBullets, drawBullets } from './combat.js?v=19';
+import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=19';
+import { drawMachinery } from './enemies.js?v=19';
+import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=19';
+import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=19';
+import { drawTextC } from './font.js?v=19';
+import { holdSummit, drawWater } from './events.js?v=19';
+import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=19';
+import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=19';
+import { Dual, initGL, present, lightCount } from './lighting.js?v=19';
 
 // the world is drawn into albedo + normal canvases and lit in WebGL; HUD and screens go to an unlit ui canvas.
 // ?light=0 (or no WebGL) draws straight to the page canvas as before.
@@ -36,7 +36,7 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-const SHEETS = ['actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
+const SHEETS = ['reactions','outposts','actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
   'enemy_b', 'officer', 'hostage', 'tank', 'items', 'props', 'enemy_run', 'decks', 'pedestrians', 'bursts', 'smoke', 'dust', 'impact', 'muzzle'];
 const IMAGES = ['station', 'shaft', 'notes', 'plan', 'summit', 'room0', 'room1', 'room2', 'room3', 'room4', 'room5', 'room6', 'roofs', 'yard', 'vault', 'tour', 'cellar', 'bg_far', 'bg_street', 'seine', 'wharf', 'ground2', 'metro_bg', 'metro_ground', 'title'];
 

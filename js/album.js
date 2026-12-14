@@ -1,12 +1,12 @@
 // One save slot shared with the native adapter. Accept the old plain high score.
-import { G, GROUND, W, addScore, popup } from './world.js?v=18';
-import { IN } from './input.js?v=18';
-import { spr, ui, IMG } from './assets.js?v=18';
-import { drawTextC } from './font.js?v=18';
-import { shadow } from './fx.js?v=18';
-import { updatePlayer, drawPlayer } from './player.js?v=18';
-import { makeProp, drawProps } from './props.js?v=18';
-import { sfx, setRoom } from './audio.js?v=18';
+import { G, GROUND, W, addScore, popup } from './world.js?v=19';
+import { IN } from './input.js?v=19';
+import { spr, ui, IMG } from './assets.js?v=19';
+import { drawTextC } from './font.js?v=19';
+import { shadow } from './fx.js?v=19';
+import { updatePlayer, drawPlayer } from './player.js?v=19';
+import { makeProp, drawProps } from './props.js?v=19';
+import { sfx, setRoom } from './audio.js?v=19';
 
 const grades = ['C','B','A','S'];
 export function finishMission(count) {
@@ -26,7 +26,7 @@ export function finishMission(count) {
 }
 export function saveAlbum() {
   G.hiscore = Math.max(G.hiscore,...G.players.map(p=>p.score));
-  try { localStorage.setItem('liberation.hi', JSON.stringify({...G.album, score:G.hiscore})); } catch {}
+  try { localStorage.setItem('liberation.hi', JSON.stringify({...G.album, difficulty:G.difficulty, score:G.hiscore})); } catch {}
 }
 export function doorX() { return [1440,936,1150,735,990,745,865][G.mi]; }
 const atDoor=p=>p.active && !p.out && !p.dead && !p.veh && !p.roll && p.ground &&

@@ -16,6 +16,8 @@ Lucien and Josette fight across Paris in August 1944 in seven original run-and-g
 
 ## Modes and vehicles
 
+Press V, LT or the touch Roll button at the title to cycle Story, Resistance and Veteran. Story gives you more breathing room. In Resistance, lookouts coordinate with guards coming through the entrance below. Veteran adds a second reinforcement, more frequent evasions and tighter volleys. Fire low at a ducking guard, destroy their cover or take the roof. Taking out an officer can make nearby troops surrender.
+
 Use Up and Down at the title to select Campaign, Arcade, Boss Rush or Gallery. Enter starts solo and 2 starts local co-op. Left and Right open the illustrated campaign map or browse the gallery. Press Fire to return from the gallery.
 
 - Campaign allows continues and mission select. Local co-op tracks each player's rescues and knockouts. Saving everyone and finding the card change the crowd and the ending.

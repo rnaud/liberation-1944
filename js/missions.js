@@ -1,10 +1,10 @@
-import { specs, rideFloor } from './rides.js?v=18';
-import { districts } from './districts.js?v=18';
+import { specs, rideFloor } from './rides.js?v=19';
+import { districts } from './districts.js?v=19';
 // Each lists its scenery, its props, and a spawn script triggered as the camera's left edge passes `at`.
-import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=18';
-import { IMG } from './assets.js?v=18';
-import { makeProp } from './props.js?v=18';
-import { sfx, music, voice } from './audio.js?v=18';
+import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=19';
+import { IMG } from './assets.js?v=19';
+import { makeProp } from './props.js?v=19';
+import { sfx, music, voice } from './audio.js?v=19';
 
 export const MISSIONS = [
   {
@@ -22,7 +22,7 @@ export const MISSIONS = [
       S(700, 'sidecar', 1300); S(760, 'hostage', 1290, { drop: 'shotgun' });
       S(1050, 'mg', 1572); S(1050, 'soldier', 1640, { gag: 'nap' }); S(1100, 'soldier', 1660, { enter: true, delay: 60 });
       S(1470, 'traction', 1810); S(1400, 'soldier', 1900, { gag: 'argue', partner:1 }); S(1400, 'soldier', 1960, { gag:'argue', partner:-1, nade: true });
-      S(1650, 'truck', 0, { troops: 3 }); S(1700, 'hostage', 2200, { drop: 'bombs' });
+      S(1650, 'truck', 0, { troops: 3 }); S(1700, 'hostage', 2150, { drop: 'bombs' });
       S(1950, 'soldier', 2380, { onTop: true }); S(1950, 'soldier', 2500, { gag: 'nap' }); S(2000, 'sidecar', 0);
       S(2250, 'soldier', 2700, { onTop: true, nade: true }); S(2250, 'soldier', 2690, { onTop: true, top: 'low' }); S(2300, 'officer', 2820);
       S(2350, 'hostage', 2880, { drop: 'rocket' });

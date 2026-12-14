@@ -1,18 +1,19 @@
 // Moving scenery and optional high paths. All timing belongs to the simulation.
-import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=18';
-import { bistroStep, bistroDraw } from './bistro.js?v=18';
-import { setupEvents, tickEvents, drawEvents } from './events.js?v=18';
-import { spawn } from './missions.js?v=18';
-import { populate, streetStep, drawLife } from './streetlife.js?v=18';
-import { civilian } from './motion.js?v=18';
-import { spr, IMG } from './assets.js?v=18';
-import { makeProp, breakProp } from './props.js?v=18';
-import { sfx } from './audio.js?v=18';
-import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=18';
+import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=19';
+import { preparePost, drawPost, reinforcements } from './tactics.js?v=19';
+import { bistroStep, bistroDraw } from './bistro.js?v=19';
+import { setupEvents, tickEvents, drawEvents } from './events.js?v=19';
+import { spawn } from './missions.js?v=19';
+import { populate, streetStep, drawLife } from './streetlife.js?v=19';
+import { civilian } from './motion.js?v=19';
+import { spr, IMG } from './assets.js?v=19';
+import { makeProp, breakProp } from './props.js?v=19';
+import { sfx } from './audio.js?v=19';
+import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=19';
 
 export function prepareStage() {
   G.stage = { hulks:[], crossings: [80, 1010, 1990], trains: [], rescued: false, crowd: [] };
-  populate(G.stage);setupEvents(G.stage);
+  populate(G.stage);setupEvents(G.stage);preparePost(G.stage);
   G.stage.total = G.spawns.filter(s => s.type === 'hostage').length;
 }
 function shift(p, dx) { p.x += dx; p.x0 += dx; p.x1 += dx; }
@@ -91,7 +92,7 @@ export function lineUp(){
 }
 export function tickStage(winTime) {
   const stage = G.stage;
-  streetStep(stage);bistroStep(stage);tickEvents(stage);
+  reinforcements(stage,spawn);streetStep(stage);bistroStep(stage);tickEvents(stage);
   if (G.mi === 1 || G.mi === 4) metro(stage);
   if (G.state === 'play' && !G.boss && G.missionT % 270 === 85) sfx.street(G.mission.sound ?? G.mi);
   if (G.mi === 2 && !G.boss && G.state !== 'win' && G.frame % 14 === 0) {
@@ -154,7 +155,7 @@ export function drawStage() {
     const w=IMG.station.width;
     for(let x=-Math.round(G.cam.x%w);x<W;x+=w)c.drawImage(IMG.station,x,208-G.cam.y);
   }
-  drawEvents(stage);
+  drawEvents(stage);drawPost(stage);
 }
 
 export function drawCrowd() {

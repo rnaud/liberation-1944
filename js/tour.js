@@ -1,9 +1,10 @@
-import { G, W } from './world.js?v=18';
-import { S, IMG, ui } from './assets.js?v=18';
-import { drawTextC } from './font.js?v=18';
-import { IN } from './input.js?v=18';
-import { sfx } from './audio.js?v=18';
+import { G, W } from './world.js?v=19';
+import { S, IMG, ui } from './assets.js?v=19';
+import { drawTextC } from './font.js?v=19';
+import { IN } from './input.js?v=19';
+import { sfx } from './audio.js?v=19';
 
+import {style} from './tactics.js?v=19';
 const modes=['CAMPAIGN','ARCADE','BOSS RUSH','GALLERY'];
 const names=['MONTMARTRE','LE METRO','LA SEINE','LES TOITS','LA GARE','LES VOUTES','TOUR EIFFEL'];
 const pins=[[270,46],[202,86],[177,149],[285,107],[237,64],[125,129],[70,146]];
@@ -28,6 +29,9 @@ export function tourInput(){
     if(move)index=(index+move+17)%17;
     if(h.start||h.fire||h.jump||IN[1].hit.start)menu=0;
     return false;
+  }
+  if(h.roll){
+    G.difficulty=(G.difficulty+1)%3;G.save?.();sfx.bell();
   }
   if(!menu && move){
     map=true; G.selected=(G.selected+move+G.album.open+1)%(G.album.open+1);sfx.bell();
@@ -108,6 +112,6 @@ export function drawTour(t){
     'ONE CREDIT   CHAIN KOS FOR X5    BEST '+G.album.arcade,
     'FIVE BOSSES   ONE CREDIT    BEST '+G.album.rush][menu],240,209,blue);
   text('C  '+crew[heroes[0]]+'     H  '+crew[heroes[1]]+'      UP / DOWN  MODE',240,224);
-  text('ENTER  SOLO       2  CO-OP       P  PAUSE       M  MUTE',240,239,'#fff');
+  text('ENTER SOLO   2 CO-OP     V / ROLL   '+style().name+'    P PAUSE',240,239,'#fff');
   text('ARROWS   Z FIRE   X JUMP   C THROW       P2 WASD   F G H',240,253,'#cdcbcb');
 }

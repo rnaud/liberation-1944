@@ -1,15 +1,15 @@
 // The two Resistance fighters: movement, frame-by-frame animation, weapons, Molotovs, baguette, and riding the Traction.
-import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=18';
-import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=18';
-import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=18';
-import { S, spr } from './assets.js?v=18';
-import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=18';
-import { sfx, voice } from './audio.js?v=18';
-import { IN } from './input.js?v=18';
-import { TYPES } from './types.js?v=18';
-import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=18';
-import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=18';
-import { makeProp } from './props.js?v=18';
+import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=19';
+import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=19';
+import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=19';
+import { S, spr } from './assets.js?v=19';
+import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=19';
+import { sfx, voice } from './audio.js?v=19';
+import { IN } from './input.js?v=19';
+import { TYPES } from './types.js?v=19';
+import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=19';
+import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=19';
+import { makeProp } from './props.js?v=19';
 
 const BAKED = new Set(['shoot0', 'shoot1', 'up1', 'crouch1', 'jumpdown']); // frames with the muzzle flash painted in
 // the weapon in hand: <hero>_<weapon> sheets hold every gun-holding pose; idle breaths use the base pose, and

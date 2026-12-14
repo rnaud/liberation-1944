@@ -1,8 +1,8 @@
 // Street furniture and destructibles. Decor stands on the sidewalk; cover and destructibles stand on the road.
-import { G, H, GROUND, rnd } from './world.js?v=18';
-import { S, spr } from './assets.js?v=18';
-import { shadow, boom, debris, smoke, sparks, wreckage } from './fx.js?v=18';
-import { sfx } from './audio.js?v=18';
+import { G, H, GROUND, rnd } from './world.js?v=19';
+import { S, spr } from './assets.js?v=19';
+import { shadow, boom, debris, smoke, sparks, wreckage } from './fx.js?v=19';
+import { sfx } from './audio.js?v=19';
 
 // sheet, frame, back = decor on the sidewalk, tops = platform heights as fractions of the sprite height from its top (or px if > 1)
 export const PROPDEF = {
@@ -69,7 +69,7 @@ export function updateProps() {
 }
 export function drawProps(back) {
   for (const p of G.props) {
-    if (p.n === 'roof' || p.back !== back) continue;
+    if (p.n === 'roof' || p.n === 'outpost' || p.back !== back) continue;
     if (p.x + p.w < G.cam.x - 10 || p.x - p.w > G.cam.x + 480 + 10) continue;
     if(!p.hoist)shadow(p.x,p.foot,p.w*.43,p.foot-1);
     if(p.hoist){

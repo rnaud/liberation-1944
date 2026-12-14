@@ -1,20 +1,21 @@
 // Enemies, hostages and pickups. Soldiers start off guard (eating, napping), die in several cartoon ways;
 // sidecars and trucks bring more of them; the bosses include two rail vehicles, a tank and the steam walker.
-import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=18';
-import { openRoute, breakPier } from './stage.js?v=18';
-import { civilian, march, windup } from './motion.js?v=18';
-import { S, spr } from './assets.js?v=18';
-import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=18';
-import { sfx, stopMusic, voice } from './audio.js?v=18';
-import { TYPES } from './types.js?v=18';
-import { bullet, blast } from './combat.js?v=18';
-import { playerBox, hitPlayer } from './player.js?v=18';
-import { makeProp } from './props.js?v=18';
+import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=19';
+import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=19';
+import { openRoute, breakPier } from './stage.js?v=19';
+import { civilian, march, windup } from './motion.js?v=19';
+import { S, spr } from './assets.js?v=19';
+import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=19';
+import { sfx, stopMusic, voice } from './audio.js?v=19';
+import { TYPES } from './types.js?v=19';
+import { bullet, blast } from './combat.js?v=19';
+import { playerBox, hitPlayer } from './player.js?v=19';
+import { makeProp } from './props.js?v=19';
 
 // Enemy fire is readable and fair: ground shots fly flat above a crouched head (LANE), so crouching ducks under them and
 // jumping clears them; perched snipers aim down at you; and only a few enemy bullets may be in the air at once.
 export const LANE = GROUND - 58;
-export const fireBudget = () => 3 + Math.min(2,G.mi) + (G.players.filter(p => p.active && !p.out).length > 1 ? 2 : 0);
+export const fireBudget = () => style().budget + 3 + Math.min(2,G.mi) + (G.players.filter(p => p.active && !p.out).length > 1 ? 2 : 0);
 const liveShots = () => G.bullets.reduce((n, b) => n + (!b.mine && !b.shell ? 1 : 0), 0);
 export const canFire = (extra = 0) => liveShots() + extra < fireBudget();
 // no point-blank shots from foot soldiers or vehicles: up close you get the chance to swing the baguette instead
@@ -32,7 +33,7 @@ function aimed(e, P, speed, src) { // from a perch: straight at the player's che
 }
 
 // ---------- foot soldiers
-function soldierBox(e) { return { x0: e.x - 11, x1: e.x + 11, y0: e.y - 54, y1: e.y }; }
+function soldierBox(e) { return { x0: e.x - 11, x1: e.x + 11, y0: guardTop(e), y1: e.y }; }
 function credit(by,n=1){
   G.stats.kills+=n;
   if(!by)return;
@@ -50,8 +51,7 @@ function killSoldier(e, dir, how, by) {
   else { e.vx = (dir || 1) * (how === 'boom' ? 3 : how === 'melee' ? 3.4 : 1.6); e.vy = how === 'boom' ? -5 : how === 'melee' ? -3.5 : -2.6; }
   const pts = e.k === 'officer' ? 500 : e.k === 'mg' ? 800 : how === 'melee' ? 300 : e.burnt ? 200 : 100;
   addScore(by, pts*(G.run===1 && by?by.streak:1), e.x, e.y - 60); sfx.yelp();
-  // a dead officer sends nearby troops running
-  if (e.k === 'officer') for (const o of G.ents) if (o.k === 'soldier' && !o.dying && Math.abs(o.x - e.x) < 220 && Math.random() < 0.7) { o.st = 'surrender'; o.t = 0; o.passive = true; o.pdir = Math.sign(o.x - (by ? by.x : e.x)) || 1; }
+  shaken(e);
   // Nearby troops lose their footing briefly without delaying a committed attack.
   for (const o of G.ents) if (o.k === 'soldier' && o.st === 'advance' && !o.dying &&
     !o.stumbled && Math.abs(o.x - e.x)<94) {
@@ -114,6 +114,7 @@ TYPES.soldier = {
     if (!P) return;
     const dx = P.x - e.x, adx = Math.abs(dx);
     if (e.st !== 'panic' && e.st !== 'gag' && e.st !== 'surrender') e.face = dx < 0 ? -1 : 1;
+    if(on && react(e,P))return;
     switch (e.st) {
       case 'trip':
         e.x += (e.runFace || e.face) * (1-e.t/21);
@@ -136,9 +137,11 @@ TYPES.soldier = {
         if (!on) break;
         if (--e.cd < 0) {
           const r = Math.random();
+          const ordered=e.order && G.frame>=e.order;
+          if(ordered)e.order=0;
           if (e.nade && adx > 80 && adx < 240 && !G.ents.some(g => g.k === 'grenade')) { e.st = 'throw'; e.t = 0; } // one grenade in the air at a time
-          else if (!e.perch && (adx > 210 || (r < 0.28 && adx > 90))) { e.st = 'advance'; e.t = 0; e.targetX = P.x - e.face * rnd(110, 170); }
-          else if (G.frame - (G.lastVolley || -99) < 24 || !canFire(1) || (e.behind && !e.behind.dead && e.x > e.behind.x - 92)) e.cd = rnd(8, 20); // stagger: no two soldiers open fire together
+          else if (!ordered && !e.perch && (adx > 210 || (r < 0.28 && adx > 90))) { e.st = 'advance'; e.t = 0; e.targetX = P.x - e.face * rnd(110, 170); }
+          else if (G.frame - (G.lastVolley ?? -99) < style().spacing || !canFire(1) || (e.behind && !e.behind.dead && e.x > e.behind.x - 92)) e.cd = rnd(8, 20); // stagger: no two soldiers open fire together
           else { e.st = 'shoot'; e.t = 0; G.lastVolley = G.frame; }
         }
         break;
@@ -173,6 +176,8 @@ TYPES.soldier = {
       return spr('pageant','fall'+(e.fall+Math.min(3,Math.floor(e.dying/6))),e.x,e.y,e.knock);
     }
     switch (e.st) {
+      case 'duck':case 'flinch':
+        return spr('reactions',reaction(e),e.x,e.y,fl,{white:w});
       case 'drop':
         spr('encore',e.y<208?'silk0':'silk1',e.x,e.y-53);
         return spr('soldier','base',e.x,e.y,fl);
@@ -222,9 +227,9 @@ TYPES.officer = {
     soldierGravity(e);
     const P = nearestPlayer(e.x, e.y); if (!P || !onScreen(e.x, 0)) return;
     e.face = P.x < e.x ? -1 : 1;
-    if (e.st === 'idle' && --e.cd < 0) { e.st = Math.random() < 0.35 ? 'order' : 'shoot'; e.t = 0; e.shots = 3; }
-    if (e.st === 'order' && e.t === 8) { popup(e.x, e.y - 70, 'ALLEZ !', '#ffdf85'); sfx.alert(); alertNear(e.x, 170); }
-    if (e.st === 'order' && e.t > 50) { e.st = 'shoot'; e.t = 0; e.shots = 3; for (const o of G.ents) if (o.k === 'soldier' && o.st === 'idle') o.cd = Math.min(o.cd, 5 + Math.floor(Math.abs(o.x - e.x) / 16)); }
+    if (e.st === 'idle' && --e.cd < 0) { e.st = style().orders && (!e.ordered || Math.random()<.5) ? 'order' : 'shoot'; e.t = 0; e.shots = 3; }
+    if (e.st === 'order' && e.t === 8) { popup(e.x, e.y - 70, 'ALLEZ !', '#ffdf85'); sfx.alert(); alertNear(e.x, 170);e.ordered=true;order(e); }
+    if (e.st === 'order' && e.t > 50) { e.st = 'shoot'; e.t = 0; e.shots = 3; }
     if (e.st === 'shoot') { if (e.t % 18 === 0 && e.shots > 0 && (e.y < GROUND - 4 ? aimed(e, P, 2.4, 'officer') : flat(e, e.face, 2.5, 'officer'))) e.shots--; if (e.shots <= 0 && e.t > 60) { e.st = 'idle'; e.cd = rnd(60, 120); } }
   },
   draw(e) {
