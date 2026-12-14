@@ -16,6 +16,9 @@ const server=createServer((req,res)=>{
     res.writeHead(404).end();return;
   }
   let bytes=readFileSync(file);
+  // Make the candidate distinct even if Chromium reuses a just-fetched
+  // import during its update check. The game worker itself stays unchanged.
+  if(broken && file==='sw.js')bytes=bytes.toString().replace('./precache.js','./precache.js?candidate');
   if(broken && file==='precache.js'){
     // Change the release but advertise the wrong digest for one late file.
     bytes=bytes.toString().replace('const RELEASE="','const RELEASE="failed-')
@@ -66,13 +69,17 @@ try{
       const reg=await navigator.serviceWorker.ready;
       return new Promise((resolve,reject)=>{
         const timeout=setTimeout(()=>reject(Error('Update stalled')),30000);
-        reg.onupdatefound=()=>{
+        const watch=()=>{
           const next=reg.installing;
-          next.onstatechange=()=>{
+          if(!next)return;
+          const inspect=()=>{
             if(['redundant','installed'].includes(next.state)){clearTimeout(timeout);resolve(next.state)}
           };
+          next.onstatechange=inspect;
+          inspect();
         };
-        reg.update().catch(reject);
+        reg.onupdatefound=watch;
+        navigator.serviceWorker.register('./sw.js?candidate',{scope:'./',updateViaCache:'none'}).then(watch,reject);
       });
     });
     assert.equal(state,'redundant');
