@@ -4,7 +4,7 @@
 //    mid-grey (a zero normal) for things that glow: fire, explosions, muzzle flashes, tracers, which then ignore the lighting)
 //  - ui: HUD and screens, composited on top unlit
 // A fragment shader lights albedo with ambient + a sun + up to 32 point lights (flashes, fire, lamps), N·L per pixel.
-import { G, W, H } from './world.js?v=9';
+import { G, W, H } from './world.js?v=17';
 
 const NORM = new WeakMap(); // colour image/canvas -> { n, f } normal images (f = mirrored: red channel inverted)
 export const register = (img, n, f) => NORM.set(img, { n, f: f || n });
@@ -132,10 +132,23 @@ function collect(scene) {
     }
   }
   if (scene.streetLamps) for (const p of G.props) if (p.n === 'lamp') { const x = sx(p.x), y = sy(p.top + 14); if (x > -120 && x < W + 120) add(x, y, 40, 140, LAMP, 1.3 * flick(p.x, 0.04)); }
+  if (scene.lamps) {
+    for (const p of G.players) if (!p.out) add(sx(p.x) - 10, sy(p.y - 27), 26, 84, [.48,.65,.92], .54);
+    for (const tr of G.stage?.trains || []) if (tr.age >= 45) add(sx(tr.x + 100), 168, 24, 160, LAMP, 1.5);
+    const b = G.boss;
+    if (b?.st === 'rush' && b.ct < 78) add(sx(b.x - 38), 126, 35, 180, LAMP, 1.6);
+  }
+  if(G.boss?.k==='walker' && !G.boss.dying){
+    const b=G.boss;
+    add(sx(b.x-85),sy(b.y-73),24,65,RED,b.st==='rest' ? .55:1.4*flick(1));
+    if(b.phase===2)add(sx(b.x),sy(b.y-71),24,99,FIRE,1.6*flick(2));
+  }
+  if(G.mi===5) for (const p of G.props) if(p.n==='lamp')
+    add(sx(p.x),sy(p.top+18),42,145,WARM,1.4*flick(p.x));
   for (const p of G.parts) {
     if (p.t < 0) continue;
     if (p.k === 'muzzle') add(sx(p.x), sy(p.y), 24, p.big ? 110 : 80, WARM, 1.5 * (1 - p.t / (p.life + 1)));
-    else if (p.k === 'boom') add(sx(p.x), sy(p.y - 24 * p.big), 46, 170 * Math.min(1.6, p.big), FIRE, 2.4 * Math.max(0, 1 - p.t / 24));
+    else if (p.k === 'boom') add(sx(p.x), sy(p.base==null?p.y-p.t*.42:p.base-24*p.big), 46, 170 * Math.min(1.6, p.big), FIRE, 2.4 * Math.max(0, 1 - p.t / 24));
     else if (p.k === 'impact') add(sx(p.x), sy(p.y), 14, 34, WARM, 0.8);
   }
   for (const e of G.ents) {

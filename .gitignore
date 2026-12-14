@@ -6,3 +6,7 @@ art/normals_al/
 art/frames_fix/
 art/frames_run/
 media/
+
+node_modules/
+.env*
+review/

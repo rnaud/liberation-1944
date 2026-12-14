@@ -1,0 +1,83 @@
+// Capture real gameplay in 1.5 s segments. The review page replays the exact
+// captured frames, including lighting, without re-simulating input or RNG.
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {inGame} from './browser.mjs';
+import assert from 'node:assert/strict';
+
+const dir='review';
+mkdirSync(dir,{recursive:true});
+const clips=[];
+await inGame(async page=>{
+  await page.keyboard.press('Enter');
+  await page.evaluate(()=>tick(30));
+  await page.keyboard.press('Enter');
+  await page.evaluate(()=>tick(35));
+  assert.equal(await page.evaluate(()=>__lib.mode),'game');
+  for(let mi=0;mi<7;mi++){
+    for (const section of ['start','street','door','finish']) {
+      const {frames,label}=await page.evaluate(async ({mi,section})=>{
+        const L=window.__lib,G=L.G;
+        const modules=new URL(document.querySelector('script[type=module]').src);
+        const world=await import('./js/world.js'+modules.search);
+        const {doorX}=await import('./js/album.js'+modules.search);
+        window.__bot=null;
+        L.start(section!=='street');L.mission(mi);L.god();
+        const x={start:0,street:Math.floor(G.mission.end*.48),door:doorX()-144,finish:G.mission.end-world.W}[section];
+        if(x)L.warp(x);
+        tick(section==='finish' ? mi===6?513:162 :125);
+        const strip=document.createElement('canvas');
+        strip.width=6*world.W;strip.height=5*world.H;
+        const ctx=strip.getContext('2d');
+        let t=0;
+        window.__bot=(id,k)=>{
+          if(G.state!=='play')return;
+          k.right=section!=='door' || (id===0 && G.players[0].x<doorX()-19);
+          if(section==='door' && id===1)k.left=G.players[1].x>doorX()-94;
+          if(section==='door')return;
+          k.fire=true;
+          k.jump=t>16+15*id && t<45+15*id;
+          k.up=t>=56 && t<72;
+          k.down=t>=74;
+        };
+        for(;t<90;t++){
+          tick();
+          for(const p of G.players) {
+            if(!Number.isFinite(p.x+p.y))throw Error('Invalid pose in '+G.mission.sub);
+            if(p.ground && !p.veh && !p.dead && p.y<world.GROUND &&
+               Math.abs(world.propTop(p.x,p.y)-p.y)>1)
+              throw Error('Unsupported player '+JSON.stringify([mi,section,t,p.x,p.y]));
+          }
+          if(t%3)continue;
+          qa.render();
+          const i=t/3;
+          ctx.drawImage(document.querySelector('#game'),(i%6)*world.W,Math.floor(i/6)*world.H);
+        }
+        const data=ctx.getImageData(0,0,world.W,world.H).data;
+        if(!data.some((v,i)=>i%4!==3&&v>100))throw Error('Black frame');
+        return {frames:strip.toDataURL().split(',')[1],label:G.mission.sub+' / '+section};
+      },{mi,section});
+      const src=(mi+1)+'-'+section+'.png';
+      writeFileSync(dir+'/'+src,Buffer.from(frames,'base64'));
+      clips.push({label,src});
+    }
+    console.log('Checked district',mi+1);
+  }
+});
+writeFileSync(dir+'/index.html',`<!doctype html><meta charset="utf-8">
+<title>Libération · Gameplay review</title>
+<style>body{background:#15121a;color:white;max-width:960px;margin:5vh auto;font:16px system-ui}canvas{width:100%;image-rendering:pixelated}button,select,input{padding:.55em;margin:.4em;vertical-align:middle}input{width:36%}</style>
+<select id="scene"></select><button id="run">Pause</button><button id="speed">1×</button>
+<canvas width="480" height="270"></canvas><button id="prev">←</button><input type="range" id="seek" min="0" max="29"><button id="next">→</button><span id="frame"></span>
+<script>
+const clips=${JSON.stringify(clips)},ctx=document.querySelector('canvas').getContext('2d'),img=new Image();
+let i=0,playing=true,slow=false;
+clips.forEach(({label},n)=>scene.add(new Option(label,n)));
+function show(n){i=(n+30)%30;seek.value=i;frame.textContent=(i+1)+' / 30';if(img.complete)ctx.drawImage(img,i%6*480,Math.floor(i/6)*270,480,270,0,0,480,270)}
+function play(on){playing=on;run.textContent=on?'Pause':'Play'}
+img.onload=()=>show(0);scene.onchange=()=>{img.src=clips[scene.value].src};scene.onchange();
+seek.oninput=()=>{play(false);show(+seek.value)};
+prev.onclick=()=>{play(false);show(i-1)};next.onclick=()=>{play(false);show(i+1)};
+speed.onclick=()=>{slow=!slow;speed.textContent=slow?'¼×':'1×'};
+run.onclick=()=>play(!playing);
+function loop(){if(playing&&img.complete)show(i+1);setTimeout(loop,slow?200:50)}loop();
+</script>`);

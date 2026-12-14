@@ -1,0 +1,18 @@
+{
+  "name": "liberation-1944",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node tools/check-motion.mjs && node tools/check-grounding.mjs",
+    "review": "node tools/review.mjs",
+    "offline": "node tools/standalone.cjs"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "0.1.80",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.62.1"
+  }
+}
