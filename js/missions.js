@@ -1,10 +1,10 @@
-import { specs, rideFloor } from './rides.js?v=19';
-import { districts } from './districts.js?v=19';
+import { specs, rideFloor } from './rides.js?v=20';
+import { districts } from './districts.js?v=20';
 // Each lists its scenery, its props, and a spawn script triggered as the camera's left edge passes `at`.
-import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=19';
-import { IMG } from './assets.js?v=19';
-import { makeProp } from './props.js?v=19';
-import { sfx, music, voice } from './audio.js?v=19';
+import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=20';
+import { IMG } from './assets.js?v=20';
+import { makeProp } from './props.js?v=20';
+import { sfx, music, voice } from './audio.js?v=20';
 
 export const MISSIONS = [
   {
@@ -150,11 +150,20 @@ export function drawBackground(m = G.mission, camX = G.cam.x) {
     // Let the tower settle at center for the finale. Keep the floor locked to play speed.
     const dx = Math.round((img.width-W) * (m.panorama === 'tour' ? .5 : 1) * camX / (m.end-W));
     ctx.drawImage(img, dx,0,W,210,0,0,W,210);
+    if(G.mi===5 && G.stage?.flood && !G.boss){
+      const out=G.frame%163;
+      ctx.fillStyle=out<8 || out>13 && out<33?'rgba(3,4,14,.8)':'rgba(5,6,16,.28)';
+      ctx.fillRect(0,0,W,210);
+    }
     for (let x = -Math.round(camX % img.width); x < W; x += img.width)
       ctx.drawImage(img,0,210,img.width,60,x,210,img.width,60);
     G.cam.x = cx; return;
   }
   const g = IMG[m.ground]; tileLayer(ctx, g, 1, H - g.height);
+  if(G.mi===1 && camX>1300 && camX<2070){
+    const darkness=Math.min(1,(camX-1300)/110,(2070-camX)/110);
+    ctx.fillStyle='rgba(8,7,16,'+(.86*darkness)+')';ctx.fillRect(0,0,W,208);
+  }
   if (m.dark) { // tunnel gloom at the top of the screen
     const gr = ctx.createLinearGradient(0, 0, 0, 60); gr.addColorStop(0, 'rgba(10,6,10,0.85)'); gr.addColorStop(1, 'rgba(10,6,10,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 60);
   }

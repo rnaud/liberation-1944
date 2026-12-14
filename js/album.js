@@ -1,12 +1,12 @@
 // One save slot shared with the native adapter. Accept the old plain high score.
-import { G, GROUND, W, addScore, popup } from './world.js?v=19';
-import { IN } from './input.js?v=19';
-import { spr, ui, IMG } from './assets.js?v=19';
-import { drawTextC } from './font.js?v=19';
-import { shadow } from './fx.js?v=19';
-import { updatePlayer, drawPlayer } from './player.js?v=19';
-import { makeProp, drawProps } from './props.js?v=19';
-import { sfx, setRoom } from './audio.js?v=19';
+import { G, GROUND, W, addScore, popup } from './world.js?v=20';
+import { IN } from './input.js?v=20';
+import { spr, ui, IMG } from './assets.js?v=20';
+import { drawTextC } from './font.js?v=20';
+import { shadow } from './fx.js?v=20';
+import { updatePlayer, drawPlayer } from './player.js?v=20';
+import { makeProp, drawProps } from './props.js?v=20';
+import { sfx, setRoom } from './audio.js?v=20';
 
 const grades = ['C','B','A','S'];
 export function finishMission(count) {

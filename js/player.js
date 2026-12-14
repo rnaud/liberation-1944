@@ -1,15 +1,17 @@
 // The two Resistance fighters: movement, frame-by-frame animation, weapons, Molotovs, baguette, and riding the Traction.
-import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=19';
-import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=19';
-import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=19';
-import { S, spr } from './assets.js?v=19';
-import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=19';
-import { sfx, voice } from './audio.js?v=19';
-import { IN } from './input.js?v=19';
-import { TYPES } from './types.js?v=19';
-import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=19';
-import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=19';
-import { makeProp } from './props.js?v=19';
+import { trailer } from './routes.js?v=20';
+import { assistTarget,revive,cool,warm,driveCar,enterSeat,leaveSeat,syncCrew,wantsExit } from './crew.js?v=20';
+import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=20';
+import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=20';
+import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=20';
+import { S, spr } from './assets.js?v=20';
+import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=20';
+import { sfx, voice } from './audio.js?v=20';
+import { IN } from './input.js?v=20';
+import { TYPES } from './types.js?v=20';
+import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=20';
+import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=20';
+import { makeProp } from './props.js?v=20';
 
 const BAKED = new Set(['shoot0', 'shoot1', 'up1', 'crouch1', 'jumpdown']); // frames with the muzzle flash painted in
 // the weapon in hand: <hero>_<weapon> sheets hold every gun-holding pose; idle breaths use the base pose, and
@@ -58,7 +60,12 @@ export function hitPlayer(pl, src = '?') {
     v.hp-=heavy ? Math.ceil(v.max/3) : 1;
     v.flash=6; v.inv=heavy ? 45 : 20;
     sfx.clank();
-    if (v.hp<=0) wreckCar(pl);
+    if(v.hp<=0){
+      if(v.model==='wing' && v.y<GROUND-20){
+        v.emergency=true;v.hp=1;v.inv=130;
+        popup(v.x,v.y-58,'ATTERRISSAGE !');
+      }else wreckCar(v.rider||pl);
+    }
     return;
   }
   if (pl.inv > 0) return;
@@ -66,10 +73,12 @@ export function hitPlayer(pl, src = '?') {
   pl.vault=pl.dodge=0;pl.dead = 1; pl.jumpBuffer = pl.grace = pl.throwT = pl.meleeT = pl.shootT = pl.fireCd = pl.downShot = 0; pl.crouch = pl.moving = false; pl.vy = -4.5; pl.vx = -1.6 * pl.face; pl.ground = false; pl.weapon = 'smg'; sfx.hurt(pl.ch); G.hitstop = 6; G.quake = 8;
 }
 function wreckCar(pl) {
-  const v = pl.veh; pl.veh = null; v.dead = true;
+  const v = pl.veh; v.dead = true;
+  if(v.gunner)leaveSeat(v.gunner,true);
+  trailer(v);
   wreckage(pl.x, pl.y, true); boom(pl.x, pl.y - 10, 1.8); blast(pl.x, pl.y - 20, 60, 10, { by: pl });
   if(v.model)wreck(v);else G.props.push(makeProp('wreck', pl.x));
-  pl.vy = -6.5; pl.vault=pl.dodge=0;pl.ground = false; pl.inv = 100; popup(pl.x, pl.y - 70, 'EJECT!', '#ffcf5c');
+  leaveSeat(pl,true);pl.vault=pl.dodge=0; popup(pl.x, pl.y - 70, 'EJECT!', '#ffcf5c');
 }
 const tip = (pl, key, which = 't') => { const legs = stepPose(pl), full = fullPose(pl, legs);
   if (full) {
@@ -209,9 +218,12 @@ export function updatePlayer(pl) {
     pl.turn = 0; pl.brake = 8; dust(pl.x, pl.y, 3);
   }
   if (pl.downShot > 0) pl.downShot--;
+  const partner=k.down && hit.bomb && assistTarget(pl);
+  if(partner){revive(pl,partner);return}
   // get in the car
-  for (const e of G.ents) if (!pl.spawnFall && !pl.exitT && !pl.exitHeld && e.k === 'traction' && !e.rider && !e.dead && overlap(playerBox(pl), { x0: e.x - 30, x1: e.x + 30, y0: e.y - 40, y1: e.y }) && (pl.vy > 0 || k.down)) {
-    resetActions(pl);pl.veh = e; e.rider = pl; e.passenger = G.stats.rescued > 0; pl.x = e.x; pl.y = e.y; pl.face = 1; board(e,pl); sfx.engine(); voice('car'); if(!e.model)popup(pl.x, pl.y - 70, 'EN VOITURE!', '#9fd8ff'); return;
+  for (const e of G.ents) if (!pl.spawnFall && !pl.exitT && !pl.exitHeld && e.k === 'traction' && (!e.rider || (k.down && !e.gunner)) && !e.dead && !e.emergency && overlap(playerBox(pl), { x0: e.x - 30, x1: e.x + 30, y0: e.y - 40, y1: e.y }) && (pl.vy > 0 || k.down)) {
+    if(!enterSeat(pl,e))return;
+    board(e,pl); sfx.engine(); voice('car'); if(!e.model)popup(pl.x, pl.y - 70, 'EN VOITURE!', '#9fd8ff'); return;
   }
   // A deliberate throw near a live grenade takes priority over auto-fire.
   const catchable=hit.bomb && nearbyGrenade(pl);
@@ -281,6 +293,7 @@ TYPES.traction = {
   update(e) {
     if(e.rider)return;
     if(e.model)park(e);
+    trailer(e);
     e.t = (e.t || 0) + 1;
     const floor=rideFloor(e.model);
     e.vy = (e.vy || 0) + GRAV;
@@ -304,7 +317,8 @@ TYPES.traction = {
     if (pl) { // whoever is driving sits in the window, gun out over the bonnet
       const ctx = G.ctx, d = flip ? -1 : 1, sx = Math.round(e.x - G.cam.x), sy = Math.round(e.y - G.cam.y) + bob;
       ctx.save(); ctx.beginPath(); const wx0 = d > 0 ? sx - 30 : sx + 30 - 50; ctx.rect(wx0, sy - 46, 50, 15); ctx.clip();
-      if (e.passenger) spr('hostage', 2, e.x - d * 20, e.y - 10 + bob, flip, {sc:.62});
+      if(e.gunner)spr(...sheetFor(e.gunner,'base'),e.x-d*18,e.y+4+bob,e.gunner.face<0,{sc:.75});
+      else if (e.passenger) spr('hostage', 2, e.x - d * 20, e.y - 10 + bob, flip, {sc:.62});
       spr(...sheetFor(pl, pl.shootT > 4 ? 'shoot1' : 'base'), e.x + d * 1, e.y + 4 + bob, flip, { sc: 0.75 });
       ctx.restore();
       ctx.fillStyle = '#1a1020'; ctx.fillRect(d > 0 ? sx + 8 : sx - 28, sy - 35, 20, 3); ctx.fillStyle = '#4a4650'; ctx.fillRect(d > 0 ? sx + 9 : sx - 27, sy - 34, 18, 1);
@@ -313,20 +327,19 @@ TYPES.traction = {
   },
 };
 function updateCar(pl, k, hit) {
-  const v = pl.veh; if (v.bounce) v.bounce--; if (v.flash > 0) v.flash--; if (v.inv > 0) v.inv--;
-  const d=specs[v.model],r=d?.r||46;
-  if (hit.exit || (hit.jump && k.down) || (hit.down && k.jump)) {
-    v.rider=null; v.stopped=true; v.speed=0; v.open=false;
-    pl.veh=null; pl.vy=-6; pl.vx=0; pl.ground=false;
-    pl.inv=Math.max(pl.inv,40); pl.exitT=46; pl.exitHeld=!!k.down;
-    pl.jumpBuffer=pl.grace=pl.downShot=pl.shootT=0;
-    pl.crouch=pl.up=false;
-    sfx.jump();
-    return;
+  const v = pl.veh;
+  if(wantsExit(k,hit)){
+    leaveSeat(pl);pl.exitHeld=!!k.down;sfx.jump();return;
   }
-  if (!d && pl.vx && !(k.right || k.left)) { v.bounce = 7; dust(v.x, v.y, 5); }
-  if(d)drive(pl,k,hit);else {pl.vx = (k.right ? 2.3 : 0) - (k.left ? 2.3 : 0); if (pl.vx) pl.face = Math.sign(pl.vx);}
-  if (!d && hit.jump && pl.ground) { pl.vy = -4.6; pl.ground = false; sfx.jump(); }
+  if(v.gunner===pl)return;
+  cool(v,IN[(v.gunner||pl).id].k.fire);
+  if (v.bounce) v.bounce--; if (v.flash > 0) v.flash--; if (v.inv > 0) v.inv--;
+  const d=specs[v.model],r=d?.r||46;
+  if(d)drive(pl,k,hit);
+  else {
+    driveCar(pl,k,hit);
+    if(v.drift && !(G.frame%3))dust(pl.x-pl.face*36,pl.y,3);
+  }
   pl.vy += GRAV; const prevY = pl.y; pl.x += pl.vx; pl.y += pl.vy;
   v.facing=pl.face;
   v.springV = ((v.springV || 0) - .22 * (v.spring || 0) + (v.bounce === 6 ? 1.9 : 0)) * .78;
@@ -346,22 +359,38 @@ function updateCar(pl, k, hit) {
   }
   v.angle = (v.angle || 0) + (pl.x - v.x) / 11;
   v.x = pl.x; v.y = pl.y;
+  syncCrew(v);trailer(v);
+  if(v.emergency && pl.ground){wreckCar(pl);return}
   if (pl.vx && G.frame % 14 === 0) { sfx.engine(); smoke(pl.x - pl.face * 46, pl.y - 10, 0.4, true); }
-  if (v.hp <= 5 && G.frame % (v.hp <= 2 ? 5 : 16) === 0) smoke(pl.x + pl.face * 30, pl.y - 34, 0.6);
+  if (v.hp <= v.max*.6 && G.frame % (v.hp <= v.max*.3 ? 5 : 16) === 0) smoke(pl.x + pl.face * 30, pl.y - 34, 0.6);
   // run them over
   const front = { x0: pl.x - 40, x1: pl.x + 44, y0: pl.y - 40, y1: pl.y };
   for (const e of G.ents) if (isFoe(e) && !TYPES[e.k].vehicle && !TYPES[e.k].boss && e.k !== 'mg' && overlap(front, boxOf(e))) { hurt(e, 6, pl.face, 'melee', pl); sfx.crunch(); }
-  if (pl.fireCd > 0) pl.fireCd--;
-  pl.up = !!k.up;
-  if ((hit.fire || k.fire) && pl.fireCd <= 0) {
-    pl.fireCd = 6; pl.shootT = 8;
-    const shot=rideAim(pl,k);
+  if(v.emergency)return;
+  const gun=v.gunner||pl;
+  const input=IN[gun.id];
+  if(v.gunner && wantsExit(input.k,input.hit))return;
+  mountedFire(gun,input.k,input.hit);
+}
+function mountedFire(pl,k,hit) {
+  const v=pl.veh;
+  if(v.gunner===pl && (k.left||k.right))pl.face=k.left?-1:1;
+  if(pl.fireCd>0)pl.fireCd--;
+  pl.up=!!k.up;
+  const shot=rideAim(pl,k);
+  v.aim=shot;
+  if((hit.fire||k.fire) && !pl.fireCd && !v.hot){
+    pl.fireCd=v.model==='blind'?9:6;pl.shootT=8;
+    warm(v);
     muzzle(shot.x,shot.y,Math.atan2(shot.vy,shot.vx),true,4);
-    bullet({mine:true,by:pl,...shot,dmg:2,mounted:true,heavy:true});
-    sfx.heavy(); shell(shot.x-pl.face*15,shot.y,pl.face);
+    bullet({mine:true,by:pl,...shot,dmg:v.model==='blind'?4:2,mounted:true,heavy:true});
+    sfx.heavy();shell(shot.x-pl.face*15,shot.y,pl.face);
   }
-  if (pl.shootT > 0) pl.shootT--;
-  if (hit.bomb && pl.bombs > 0) { pl.bombs--; sfx.throw(); G.ents.push({ k: 'molotov', by: pl, x: pl.x + pl.face * 10, y: pl.y - 50, vx: 3.4 * pl.face + pl.vx * 0.5, vy: -3.6, t: 0 }); }
+  if(pl.shootT)pl.shootT--;
+  if(hit.bomb && pl.bombs>0){
+    pl.bombs--;sfx.throw();
+    G.ents.push({k:'molotov',by:pl,x:pl.x+pl.face*10,y:pl.y-50,vx:3.4*pl.face+pl.vx*.5,vy:-3.6,t:0});
+  }
 }
 
 export function drawPlayer(pl) {

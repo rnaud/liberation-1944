@@ -1,10 +1,10 @@
 // Set pieces use world coordinates so a second player can take the lower route.
-import { G, W, GROUND, moveLedge, onScreen, popup, clamp } from './world.js?v=19';
-import { IN } from './input.js?v=19';
-import { spr, IMG } from './assets.js?v=19';
-import { smoke, debris, dust, sparks, loose } from './fx.js?v=19';
-import { sfx } from './audio.js?v=19';
-import { spawn } from './missions.js?v=19';
+import { G, W, GROUND, moveLedge, onScreen, popup, clamp } from './world.js?v=20';
+import { IN } from './input.js?v=20';
+import { spr, IMG } from './assets.js?v=20';
+import { smoke, debris, dust, sparks, loose } from './fx.js?v=20';
+import { sfx } from './audio.js?v=20';
+import { spawn } from './missions.js?v=20';
 
 const top=(x,y,w,key)=>({n:'roof',transient:true,d:{},x,x0:x-w/2,x1:x+w/2,top:y,tops:[y],key});
 const over=(p,b)=>p.x>b.x0 && p.x<b.x1;
@@ -110,7 +110,7 @@ export function tickEvents(s){
   if(G.mi===5 || G.mi===2)tide(s);
   if(G.mi===4)pursuit(s);
   if(G.mi===0 && !s.tramCue && G.cam.x>2090){s.tramCue=true;cue('SANS FREINS !','BOARD THE RUNAWAY TRAM')}
-  if(G.mi===1 && !s.metroCue && G.cam.x>110){s.metroCue=true;cue('CORRESPONDANCE','JUMP BETWEEN THE TWO TRAINS')}
+  if(G.mi===1 && !s.metroCue && G.cam.x>110){s.metroCue=true;cue('CORRESPONDANCE','DROP FROM THE ROOF TO RIDE INSIDE')}
 }
 export function drawEvents(s){
   for(const b of s.spans)if(b.active&&!b.gone && onScreen(b.x,85)){

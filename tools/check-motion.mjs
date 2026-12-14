@@ -7,16 +7,16 @@ globalThis.window = globalThis;
 globalThis.addEventListener = () => {};
 globalThis.fetch = async () => ({ ok: false });
 
-const { G, GROUND } = await import('../js/world.js?v=19');
-const { S } = await import('../js/assets.js?v=19');
-const { newPlayer, updatePlayer } = await import('../js/player.js?v=19');
-const { IN } = await import('../js/input.js?v=19');
-const { stepPose, fullPose } = await import('../js/motion.js?v=19');
-const { TYPES } = await import('../js/types.js?v=19');
-const { buildMission, spawn } = await import('../js/missions.js?v=19');
-const { prepareStage, tickStage } = await import('../js/stage.js?v=19');
-await import('../js/enemies.js?v=19');
-const { updateDoor, roomStep, doorX, finishMission } = await import('../js/album.js?v=19');
+const { G, GROUND } = await import('../js/world.js?v=20');
+const { S } = await import('../js/assets.js?v=20');
+const { newPlayer, updatePlayer } = await import('../js/player.js?v=20');
+const { IN } = await import('../js/input.js?v=20');
+const { stepPose, fullPose } = await import('../js/motion.js?v=20');
+const { TYPES } = await import('../js/types.js?v=20');
+const { buildMission, spawn } = await import('../js/missions.js?v=20');
+const { prepareStage, tickStage } = await import('../js/stage.js?v=20');
+await import('../js/enemies.js?v=20');
+const { updateDoor, roomStep, doorX, finishMission } = await import('../js/album.js?v=20');
 assert.equal(G.hiscore,12500);
 for (const n of ['reactions','stride','pageant','cast','city','motion','street','props','destr','lucien','josette','soldier']) {
   S[n] = { f: JSON.parse(readFileSync(new URL('../assets/' + n + '.json', import.meta.url))).frames };
@@ -176,7 +176,7 @@ for (let i = 1; i >= 0; i--) {
   assert.equal(G.props.filter(q => q.n === 'pier').length, i);
 }
 // A high mounted hit should register on the upper hull and a low one on armour.
-const {bullet,updateBullets}=await import('../js/combat.js?v=19');
+const {bullet,updateBullets}=await import('../js/combat.js?v=20');
 G.cam.x=G.boss.x-180;
 for(const [height,damage] of [[34,1],[80,4]]){
   const before=G.boss.hp;
@@ -186,9 +186,9 @@ for(const [height,damage] of [[34,1],[80,4]]){
 console.log('Both heroes, grounded stride, jump arc, jump forgiveness, sentries, all seven rescue routes, train and collapsing piers passed.');
 
 // The gallery uses the same metadata as the in-game animation resolver.
-const {selectHero,tourInput,setupRush,nextMission,recordRun}=await import('../js/tour.js?v=19');
-const {hitPlayer,sheetFor}=await import('../js/player.js?v=19');
-const {holdSummit}=await import('../js/events.js?v=19');
+const {selectHero,tourInput,setupRush,nextMission,recordRun}=await import('../js/tour.js?v=20');
+const {hitPlayer,sheetFor}=await import('../js/player.js?v=20');
+const {holdSummit}=await import('../js/events.js?v=20');
 G.boss=null;G.lockX=null;G.state='play';
 for(const id of [0,1]){
   const p=hero(id);
@@ -252,6 +252,11 @@ for(let i=0;i<7;i++){
     hitPlayer(p,'ram');hitPlayer(p,'ram');
     assert.equal(v.hp,v.max-Math.ceil(v.max/3));
     v.hp=1;v.inv=0;hitPlayer(p);
+    if(v.model==='wing' && p.y<GROUND-20){
+      assert(v.emergency && !v.dead);
+      for(let t=0;t<100 && p.veh;t++)tick(p,{jump:true});
+      assert(v.y===GROUND && p.vy<0);
+    }
     assert.equal(p.veh,null);assert(v.dead);
     if(v.model)assert.equal(G.stage.hulks.at(-1).key,v.model+'3');
   }

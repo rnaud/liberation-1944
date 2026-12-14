@@ -1,23 +1,23 @@
 // LIBÉRATION — Paris, août 1944. An original run-and-gun: two Resistance fighters, seven missions, Montmartre to the Eiffel Tower.
-import { resetActions } from './actions.js?v=19';
-import { G, W, H, GROUND, propTop, addScore } from './world.js?v=19';
-import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=19';
-import { loadAll, spr } from './assets.js?v=19';
-import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=19';
-import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=19';
-import { TYPES } from './types.js?v=19';
-import { updateParts, drawParts, shadow } from './fx.js?v=19';
-import { updateProps, drawProps } from './props.js?v=19';
-import { updatePending, updateBullets, drawBullets } from './combat.js?v=19';
-import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=19';
-import { drawMachinery } from './enemies.js?v=19';
-import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=19';
-import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=19';
-import { drawTextC } from './font.js?v=19';
-import { holdSummit, drawWater } from './events.js?v=19';
-import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=19';
-import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=19';
-import { Dual, initGL, present, lightCount } from './lighting.js?v=19';
+import { resetActions } from './actions.js?v=20';
+import { G, W, H, GROUND, propTop, addScore } from './world.js?v=20';
+import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=20';
+import { loadAll, spr } from './assets.js?v=20';
+import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=20';
+import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=20';
+import { TYPES } from './types.js?v=20';
+import { updateParts, drawParts, shadow } from './fx.js?v=20';
+import { updateProps, drawProps } from './props.js?v=20';
+import { updatePending, updateBullets, drawBullets } from './combat.js?v=20';
+import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=20';
+import { drawMachinery } from './enemies.js?v=20';
+import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=20';
+import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=20';
+import { drawTextC } from './font.js?v=20';
+import { holdSummit, drawWater } from './events.js?v=20';
+import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=20';
+import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=20';
+import { Dual, initGL, present, lightCount } from './lighting.js?v=20';
 
 // the world is drawn into albedo + normal canvases and lit in WebGL; HUD and screens go to an unlit ui canvas.
 // ?light=0 (or no WebGL) draws straight to the page canvas as before.
@@ -36,7 +36,7 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-const SHEETS = ['reactions','outposts','actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
+const SHEETS = ['setpieces','reactions','outposts','actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
   'enemy_b', 'officer', 'hostage', 'tank', 'items', 'props', 'enemy_run', 'decks', 'pedestrians', 'bursts', 'smoke', 'dust', 'impact', 'muzzle'];
 const IMAGES = ['station', 'shaft', 'notes', 'plan', 'summit', 'room0', 'room1', 'room2', 'room3', 'room4', 'room5', 'room6', 'roofs', 'yard', 'vault', 'tour', 'cellar', 'bg_far', 'bg_street', 'seine', 'wharf', 'ground2', 'metro_bg', 'metro_ground', 'title'];
 
@@ -89,7 +89,7 @@ function updateCamera() {
   if (G.state === 'play' && live.length) {
     const lead = Math.max(...live.map(p => p.veh ? p.x + 40 : p.x)), rear = Math.min(...live.map(p => p.x));
     let target = Math.min(G.mission.end - W, lead - (live.some(p => p.vx > 0) ? 176 : 190), rear - 30);
-    if (target > G.cam.x) G.cam.x = Math.min(target, G.cam.x + (live.some(p=>p.veh?.model)?3.4:2.2));
+    if (target > G.cam.x) G.cam.x = Math.min(target, G.cam.x + (live.some(p=>p.veh)?3.7:2.2));
   }
   if (G.lockX != null) G.cam.x = G.lockX;
 }
@@ -159,7 +159,7 @@ function update() {
 }
 
 function drawShadows() {
-  for (const p of G.players) if (p.active && !p.out && !(p.dead > 80) && p.veh?.model!=='launch') shadow(p.x, p.y, p.veh ? 50 : p.ground && p.dead ? 22 : 14, p.veh?GROUND:p.ground?p.y:propTop(p.x,p.y));
+  for (const p of G.players) if (p.active && !p.out && !(p.dead > 80) && p.veh?.gunner!==p && p.veh?.model!=='launch') shadow(p.x, p.y, p.veh ? 50 : p.ground && p.dead ? 22 : 14, p.veh?GROUND:p.ground?p.y:propTop(p.x,p.y));
   for (const e of G.ents) {
     if (e.delay > 0 || e.k === 'mg') continue;
     const T0 = TYPES[e.k];
@@ -198,7 +198,7 @@ function render() {
   if(G.state==='win')drawCrowd();
   // On overlapping jumps the nearer pair of feet belongs in front.
   const players=G.players.length===2 && G.players[0].y>G.players[1].y?[G.players[1],G.players[0]]:G.players;
-  for(const p of players){if(p.veh && p.veh.model!=='launch')TYPES.traction.draw(p.veh);drawPlayer(p)}
+  for(const p of players){if(p.veh?.rider===p && p.veh.model!=='launch')TYPES.traction.draw(p.veh);drawPlayer(p)}
   for(const v of G.ents)if(v.model==='launch')TYPES.traction.draw(v);
   drawWater(); drawBullets(); drawParts(true);
   G.ctx = ui;

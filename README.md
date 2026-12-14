@@ -26,6 +26,16 @@ Use Up and Down at the title to select Campaign, Arcade, Boss Rush or Gallery. E
 - Press C and H on the title to cycle the first and second fighters. Two different postcards unlock Marcel's high jump. Four unlock Camille's fast run.
 - Land on a vehicle or press Down beside it. Hold Up and fire straight up. Add Left or Right to fire diagonally. Mounted shots hitting the upper part of a boss deal four times the damage of a low hit. Back off when a boss signals a charge. Heavy impacts take at least a third of a vehicle’s health. The sidecar accelerates quickly, the armoured half-track takes more hits, the tram brakes with Left, the launch coasts and the plane climbs with Jump. Up also lifts the plane while you are not firing. Drive all six, including the original Traction, to fill the gallery.
 
+## Riding together
+
+Hold Down alongside an occupied vehicle to join as gunner. The driver steers, jumps and brakes. The gunner can fire in either direction independently. Either player can leave using the regular exit controls. If the driver leaves first, the gunner takes the wheel. The green gauge shows hull health and the yellow one shows heat. Ease off Fire between bursts to avoid a cooldown. On foot, hold Down and press Throw beside a fallen partner before they respawn to save their life.
+
+- In the Traction, hold Roll at speed, tap the opposite direction, then return to the original direction and release Roll for a burst of speed.
+- On the sidecar, hold Roll at speed for a wheelie and jump at full lift to reach higher ground.
+- The half-track fires from the roof and heats up quickly. The tram pulls a carriage with a walkable roof.
+- The launch and plane face rivals on the water and in the air. A disabled plane glides down before ejecting the crew.
+- In the Métro, drop through the open train roof to reach the passenger compartment.
+
 ## The postcard album
 
 Find the blue door in each district. Stand at street level on foot and hold Up without firing. Both players enter the hideout together. Jump onto the central platform and take the postcard. Walk off either side to resume the street encounter. You can retry if you leave empty-handed. Each mission awards the finder 2,000 points and each active player two extra throws once per visit to the district.

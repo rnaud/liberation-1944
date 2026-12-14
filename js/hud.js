@@ -1,11 +1,12 @@
 // HUD, banners, title, tally, game over and the ending.
-import { G, W, H } from './world.js?v=19';
-import { S, IMG, ui } from './assets.js?v=19';
-import { drawText, drawTextC, textWidth } from './font.js?v=19';
-import { nearbyGrenade } from './actions.js?v=19';
-import { WEAPONS } from './player.js?v=19';
-import { TYPES } from './types.js?v=19';
-import { p2Joined, contextAction } from './input.js?v=19';
+import { G, W, H } from './world.js?v=20';
+import { S, IMG, ui } from './assets.js?v=20';
+import { drawText, drawTextC, textWidth } from './font.js?v=20';
+import { assistTarget } from './crew.js?v=20';
+import { nearbyGrenade } from './actions.js?v=20';
+import { WEAPONS } from './player.js?v=20';
+import { TYPES } from './types.js?v=20';
+import { p2Joined, contextAction } from './input.js?v=20';
 
 const ctx = () => G.ctx;
 function panel(x, y, w, h) { const c = ctx(); c.fillStyle = 'rgba(20,14,24,0.72)'; c.fillRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); }
@@ -36,13 +37,18 @@ function playerPanel(pl, right) {
   for (let i = 0; i < Math.min(6, Math.max(0, pl.lives)); i++) head(pl.ch==='josette'?1:0, tx + i * 12, 30);
   if (pl.lives > 6) drawText(c, 'x' + pl.lives, tx + 74, 33, '#fff');
   const action=contextAction(pl);
-  const prompt=nearbyGrenade(pl)?'THROW BACK !':action?action+'  DOWN+JUMP':pl.locked?'AIM LOCK':'';
+  const prompt=assistTarget(pl)?'DOWN + THROW  REVIVE':nearbyGrenade(pl)?'THROW BACK !':pl.veh?.gunner?(pl.veh.gunner===pl?'GUNNER':'DRIVER')+'  '+(pl.id?'R':'E')+' EXIT':action?action+'  DOWN+JUMP':pl.locked?'AIM LOCK':'';
   if(G.state==='play' && prompt) drawText(c,prompt,tx,43,'#ffe27a',1,'#150f1c');
   if(pl.recover && G.state==='play'){
     c.fillStyle='#150f1c';c.fillRect(px,36,26,3);
     c.fillStyle='#aadeff';c.fillRect(px+1,37,Math.floor(24*(1-pl.recover/46)),1);
   }
   if (pl.veh) { const v = pl.veh, bw = 40; c.fillStyle = '#1a1020'; c.fillRect(tx + 50, 32, bw + 2, 5); c.fillStyle = '#4ac05a'; c.fillRect(tx + 51, 33, Math.round(bw * v.hp / v.max), 3); }
+  if(pl.veh){
+    const v=pl.veh;
+    c.fillStyle='#1a1020';c.fillRect(tx+50,37,42,4);
+    c.fillStyle=v.hot?'#ff5645':'#ffd071';c.fillRect(tx+51,38,Math.round((v.heat||0)*.4),2);
+  }
   if (pl.out && G.state === 'play') drawText(c, 'OUT', tx, 31, '#ff5030');
 }
 
@@ -54,12 +60,12 @@ export function drawHUD(clearTime) {
   else if (!p2Joined && G.state === 'play' && (G.frame >> 5) % 2) drawText(c, 'PRESS 2 TO JOIN', W - 96, 8, '#c8c8d8');
   drawTextC(c, 'HI ' + String(Math.max(G.hiscore, ...G.players.map(p => p.score))).padStart(7, '0'), W / 2, 6, '#c8c8d8');
   drawTextC(c, G.run===2?'BOSS RUSH':G.run===1?'CHAIN X'+Math.max(...G.players.map(p=>G.frame-p.chainAt<120?p.streak:1)):'OTAGES ' + G.stats.rescued, W / 2, 16, '#9fd8ff');
-  if (p2 && !p1.dead && !p2.dead && !p1.out && !p2.out && Math.abs(p1.x - p2.x) < 50) {
+  if (p2 && !(p1.veh && p1.veh===p2.veh) && !p1.dead && !p2.dead && !p1.out && !p2.out && Math.abs(p1.x - p2.x) < 50) {
     // Keep the labels on the outside even when 2P crosses to the left.
     const left=p1.x<=p2.x?p1:p2;
     for (const p of G.players) {
       const x = Math.max(9,Math.min(W-9,Math.round(p.x-G.cam.x)+(p===left?-9:9)));
-      drawTextC(c, p.id ? '2P' : '1P', x, Math.max(54, Math.round(p.y - 82)), p.id ? '#ff987d' : '#8fdaff', 1, '#150f1c');
+      drawTextC(c, p.id ? '2P' : '1P', x, Math.max(54, Math.round(p.y - G.cam.y - 82)), p.id ? '#ff987d' : '#8fdaff', 1, '#150f1c');
     }
   }
   const b = G.boss;

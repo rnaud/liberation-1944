@@ -1,15 +1,16 @@
 // Moving scenery and optional high paths. All timing belongs to the simulation.
-import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=19';
-import { preparePost, drawPost, reinforcements } from './tactics.js?v=19';
-import { bistroStep, bistroDraw } from './bistro.js?v=19';
-import { setupEvents, tickEvents, drawEvents } from './events.js?v=19';
-import { spawn } from './missions.js?v=19';
-import { populate, streetStep, drawLife } from './streetlife.js?v=19';
-import { civilian } from './motion.js?v=19';
-import { spr, IMG } from './assets.js?v=19';
-import { makeProp, breakProp } from './props.js?v=19';
-import { sfx } from './audio.js?v=19';
-import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=19';
+import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=20';
+import { traffic,drawTraffic } from './routes.js?v=20';
+import { preparePost, drawPost, reinforcements } from './tactics.js?v=20';
+import { bistroStep, bistroDraw } from './bistro.js?v=20';
+import { setupEvents, tickEvents, drawEvents } from './events.js?v=20';
+import { spawn } from './missions.js?v=20';
+import { populate, streetStep, drawLife } from './streetlife.js?v=20';
+import { civilian } from './motion.js?v=20';
+import { spr, IMG } from './assets.js?v=20';
+import { makeProp, breakProp } from './props.js?v=20';
+import { sfx } from './audio.js?v=20';
+import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=20';
 
 export function prepareStage() {
   G.stage = { hulks:[], crossings: [80, 1010, 1990], trains: [], rescued: false, crowd: [] };
@@ -36,7 +37,7 @@ export function openRoute(x) {
 function metro(stage) {
   if (stage.crossings.length && G.cam.x >= stage.crossings[0]) {
     stage.crossings.shift(); stage.trains.push({ age: 0, x: G.cam.x - 130, y:112, dx:4.5 });
-    if(G.mi===1)stage.trains.push({age:0,x:G.cam.x+555,y:173,dx:-1.65,near:true});
+    if(G.mi===1 || G.mi===4)stage.trains.push({age:0,x:G.cam.x+555,y:173,dx:-1.65,near:true});
   }
   for (const train of stage.trains) {
     train.age++;
@@ -48,16 +49,22 @@ function metro(stage) {
     if (!train.roof) {
       train.roof = { n: 'roof', d: {}, x: train.x, x0: train.x - (train.near?98:546), x1: train.x + (train.near?546:98), tops: [train.y], transient:true };
       G.props.push(train.roof);
-      if(G.mi===1){
+      if(G.mi===1 && !train.near){
+        const roof=train.roof;
+        train.floor={...roof,tops:[train.y+66],top:train.y+66};
+        G.props.push(train.floor);
+      }
+      if(G.mi===1 || train.near){
         spawn({type:'soldier',x:train.x+(train.near?65:-76)});
         train.guard=G.ents.at(-1);
         Object.assign(train.guard,{y:train.y,trainGuard:true,perch:true,st:'idle',cd:68});
       }
     } else {
       moveLedge(train.roof,train.dx,train.y);
+      if(train.floor)moveLedge(train.floor,train.dx,train.y+66);
     }
     if(train.x >= G.cam.x+1060 || train.x<G.cam.x-600){
-      G.props=G.props.filter(q=>q!==train.roof);train.done=true;
+      G.props=G.props.filter(q=>q!==train.roof && q!==train.floor);train.done=true;
       if(train.guard && !train.guard.dying)train.guard.dead=true;
     }
     if (train.age % 12 === 0 && train.age < 260) sfx.step(1, false);
@@ -82,7 +89,7 @@ export function lineUp(){
   const cast=G.players.filter(p=>p.active&&!p.out&&!p.dead).sort((a,b)=>a.x-b.x);
   for(const [i,p] of cast.entries()){
     if(p.veh){
-      Object.assign(p.veh,{rider:null,stopped:true,speed:0,vy:0});
+      Object.assign(p.veh,{rider:null,gunner:null,stopped:true,speed:0,vy:0});
       p.veh=null;p.ground=false;p.vy=-4;
     }
     p.finishX=G.cam.x+132+(i-(cast.length-1)/2)*48;
@@ -92,7 +99,7 @@ export function lineUp(){
 }
 export function tickStage(winTime) {
   const stage = G.stage;
-  reinforcements(stage,spawn);streetStep(stage);bistroStep(stage);tickEvents(stage);
+  traffic(stage);reinforcements(stage,spawn);streetStep(stage);bistroStep(stage);tickEvents(stage);
   if (G.mi === 1 || G.mi === 4) metro(stage);
   if (G.state === 'play' && !G.boss && G.missionT % 270 === 85) sfx.street(G.mission.sound ?? G.mi);
   if (G.mi === 2 && !G.boss && G.state !== 'win' && G.frame % 14 === 0) {
@@ -143,7 +150,8 @@ export function drawStage() {
     } else for (let i = 0; i < 3; i++) {
       const x = tr.x + (tr.near?224:-224)*i;
       if (Math.abs(x-G.cam.x-W/2)<365){
-        spr('street','metro',x,tr.y+89,!!tr.near);
+        if(tr.floor)spr('setpieces','traffic1',x,tr.y+84);
+        else spr('street','metro',x,tr.y+89,!!tr.near);
         // Cover the gap between consecutive roofs with an actual tread.
         if(i) spr('decks','lift',x+(tr.near?-112:112),tr.y,false,{sc:.26});
       }
@@ -155,7 +163,7 @@ export function drawStage() {
     const w=IMG.station.width;
     for(let x=-Math.round(G.cam.x%w);x<W;x+=w)c.drawImage(IMG.station,x,208-G.cam.y);
   }
-  drawEvents(stage);drawPost(stage);
+  drawEvents(stage);drawPost(stage);drawTraffic(stage);
 }
 
 export function drawCrowd() {

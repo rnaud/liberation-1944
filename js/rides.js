@@ -1,8 +1,8 @@
-import { G, GROUND, popup, clamp } from './world.js?v=19';
-import { S, spr } from './assets.js?v=19';
-import { fleet } from './tour.js?v=19';
-import { loose, sparks, debris } from './fx.js?v=19';
-import { sfx } from './audio.js?v=19';
+import { G, GROUND, popup, clamp } from './world.js?v=20';
+import { S, spr } from './assets.js?v=20';
+import { fleet } from './tour.js?v=20';
+import { loose, sparks, debris } from './fx.js?v=20';
+import { sfx } from './audio.js?v=20';
 
 // Acceleration, coasting and suspension vary independently of the hero.
 // The launch rides the river below the footpath. Its physics, boarding
@@ -45,13 +45,21 @@ export function drive(p,k,hit){
   }
   v.speed+=clamp(goal-v.speed,-rate,rate);p.vx=v.speed;
   if(Math.abs(p.vx)>.05)p.face=Math.sign(p.vx);
-  if(v.model==='wing'){
+  if(v.model==='moto'){
+    v.wheelie=clamp((v.wheelie||0)+(k.roll && p.ground && Math.abs(p.vx)>1.25?1:-1),0,12);
+    if(v.wheelie===12 && !v.lifted){v.lifted=true;popup(p.x,p.y-62,'SAUT !')}
+    if(!v.wheelie)v.lifted=false;
+  }
+  if(v.model==='wing' && v.emergency){
+    p.vy=clamp(p.vy+.18,.8,3)-.3;
+    v.open=true;
+  }else if(v.model==='wing'){
     const lift=k.jump || (k.up && !k.fire);
     p.vy=clamp(p.vy+(lift?-.24:k.down?.32:.1),-2.55,3.5);
     if(p.y<=83 && p.vy<0)p.vy=0;
     p.vy-=.3; // Gravity is integrated once by the common vehicle step.
     v.open=lift || p.y<GROUND-4;
-  }else if(hit.jump && p.ground && d.jump){p.vy=-d.jump;p.ground=false;sfx.jump()}
+  }else if(hit.jump && p.ground && d.jump){p.vy=-d.jump-(v.wheelie||0)*.15;p.ground=false;sfx.jump()}
   if(v.model==='launch' && p.ground && Math.abs(p.vx)>1 && !(G.frame%4))
     debris(p.x-p.face*51,p.y,3,['#8dcce9','#fff']);
 }
@@ -60,16 +68,20 @@ export function wreck(v){
   loose(d.part,v.x,v.y-35,1.7,-5);
   G.stage.hulks.push({key:v.model+'3',x:v.x,y:v.y,vy:0,flip:v.rider.face<0});
 }
-const seats={moto:-8,blind:19,tram:47,launch:0,wing:-4};
+const seats={moto:-8,blind:-14,tram:38,launch:0,wing:-4};
+const rearSeat={car:-18,moto:14,blind:-14,tram:-22,launch:-28,wing:-24};
 export function rideAim(p,k) {
   const model=p.veh.model, d=specs[model];
   const horizontal=Number(!!k.right)-Number(!!k.left);
   const dy=k.up ? -1 : model==='wing' && k.down ? 1 : 0;
   const dx=dy ? horizontal : p.face;
+  const v=p.veh;
+  const side=v.facing||p.face;
+  const seat=v.gunner===p?rearSeat[model||'car']:seats[model]||0;
   const speed=8/Math.hypot(dx,dy);
   const cabin=model==='tram'||!model;
-  const x=p.x+(seats[model]||0)*p.face;
-  const y=p.y-(cabin?34:model==='blind' && !dy?44:d.seat+9);
+  const x=p.x+seat*side;
+  const y=p.y-(cabin?34:model==='blind'?77:d.seat+9);
   const reach=cabin?30:23;
   return {x:x+(dy<0 ? (dx || p.face)*12 : dx*reach),
     y:y+(dy<0 ? -25 : dy*15), vx:dx*speed, vy:dy*speed};
@@ -78,24 +90,42 @@ export function drawRide(v,sheetFor){
   const p=v.rider,d=specs[v.model],flip=(p?.face??v.facing)<0,sign=flip?-1:1;
   const moving=Math.abs(v.speed||0)>.1;
   let frame=v.hp<=v.max*.35?2:v.model==='wing'?Number(!!v.open):moving?(G.frame>>3)%2:0;
-  const bounce=(v.spring||0)+(v.model==='launch'?2*Math.sin(G.frame/12):moving?Math.sin(G.frame*.37):0);
-  const lean=v.model==='wing'?(p?.vy||0)*.035:v.model==='launch'?Math.sin(G.frame/15)*.04:0;
+  const bounce=v.model==='launch'?2*Math.sin(G.frame/12):
+    p?.ground?Math.max(0,Math.min(1,v.spring||0)):v.spring||0;
+  const lean=v.model==='wing'?(p?.vy||0)*.035:v.model==='launch'?Math.sin(G.frame/15)*.04:v.model==='moto'?-(v.wheelie||0)*.022:0;
   const c=G.ctx;
-  c.save();c.translate(Math.round(v.x-G.cam.x),Math.round(v.y-G.cam.y+bounce));c.rotate(lean*sign);
+  c.save();c.translate(Math.round(v.x-G.cam.x),Math.round(v.y-G.cam.y+bounce));if(v.model==='moto' && lean){
+    c.translate(-29*sign,-10);c.rotate(lean*sign);c.translate(29*sign,10);
+  }else c.rotate(lean*sign);
   spr('pageant',v.model+frame,G.cam.x,G.cam.y,flip,{white:v.flash>0 && v.flash%2===0});
   if(p){
-    const [sheet,id]=sheetFor(p,p.up && v.model!=='tram'?'up0':p.shootT>4?'shoot1':'base');
-    const crop=Math.min(31,S[sheet].f[id].h-25);
-    const dx=seats[v.model]*sign;
-    // Put the waist inside the cockpit or cab. The window on the tram
-    // is smaller, so keep the driver behind the window frame.
-    const sc=v.model==='tram' ? .72 : .88;
-    if(v.model==='tram'){
-      c.save();c.beginPath();c.rect(dx-9,-51,18,20);c.clip();
+    const gun=v.gunner||p;
+    const seated=(actor,x,base,sc,windowWidth=0)=>{
+      const firing=actor===gun;
+      const aim=firing && v.aim;
+      const diagonal=aim?.vy && aim.vx;
+      const [sheet,id]=diagonal?['actions',(actor.alt||actor.ch)+actor.weapon+(aim.vy<0?'high':'low')]:
+        sheetFor(actor,firing && actor.up?'up0':firing && actor.shootT>4?'shoot1':'base');
+      const crop=Math.min(31,S[sheet].f[id].h-25);
+      c.save();
+      if(windowWidth){
+        c.beginPath();c.rect(x*sign-windowWidth/2,-49,windowWidth,16);c.clip();
+      }
+      spr(sheet,id,G.cam.x+x*sign,G.cam.y-base+crop*sc+(v.landing||0)*.4,actor.face<0,{sc,crop});
+      c.restore();
+    };
+    if(v.model==='blind'){
+      // The gunner pivots above the roof independently of the running gear.
+      if(v.gunner)seated(p,21,32,.7,16);
+      seated(gun,-14,65,.9);
+    }else if(v.model==='tram'){
+      seated(p,38,30,.71,14);
+      if(v.gunner)seated(gun,-22,30,.71,14);
+    }else{
+      if(v.gunner)seated(gun,rearSeat[v.model],d.seat,.8);
+      else if(v.model==='moto' && v.passenger)spr('hostage',2,G.cam.x+16*sign,G.cam.y-2,flip,{sc:.74,crop:22});
+      seated(p,seats[v.model],d.seat,.88);
     }
-    spr(sheet,id,G.cam.x+dx,G.cam.y-d.seat+crop*sc+(v.landing||0)*.5,flip,{sc,crop});
-    if(v.model==='tram')c.restore();
-    if(v.model==='moto' && v.passenger)spr('hostage',2,G.cam.x+16*sign,G.cam.y-2,flip,{sc:.74,crop:22});
   }else if((G.frame>>4)%2) spr('pageant','finale14',G.cam.x,G.cam.y-S.pageant.f[v.model+frame].h-4);
   c.restore();
 }

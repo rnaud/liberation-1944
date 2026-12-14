@@ -1,6 +1,6 @@
-import {G,GROUND,nearestPlayer,onScreen,popup} from './world.js?v=19';
-import {S,spr} from './assets.js?v=19';
-import {sfx} from './audio.js?v=19';
+import {G,GROUND,nearestPlayer,onScreen,popup} from './world.js?v=20';
+import {S,spr} from './assets.js?v=20';
+import {sfx} from './audio.js?v=20';
 
 export const styles=[
   {name:'STORY',budget:-1,spacing:36,duck:0,orders:0},

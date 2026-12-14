@@ -6,20 +6,20 @@ import {blank,load,bounds} from './atlas.mjs';
 globalThis.window=globalThis;
 globalThis.addEventListener=()=>{};
 globalThis.fetch=async()=>({ok:false});
-const {G,W,H,GROUND,propTop,surfaceAt}=await import('../js/world.js?v=19');
-const {S,IMG}=await import('../js/assets.js?v=19');
-const {buildMission,spawn}=await import('../js/missions.js?v=19');
-const {prepareStage,tickStage,drawStage,drawCrowd,lineUp}=await import('../js/stage.js?v=19');
-const {drawWater,holdSummit}=await import('../js/events.js?v=19');
-const {newPlayer,updatePlayer,sheetFor,drawPlayer,playerBox}=await import('../js/player.js?v=19');
-const {IN}=await import('../js/input.js?v=19');
-const {TYPES}=await import('../js/types.js?v=19');
-const {boom,updateParts}=await import('../js/fx.js?v=19');
-const {LANE}=await import('../js/enemies.js?v=19');
-const {bullet,updateBullets}=await import('../js/combat.js?v=19');
+const {G,W,H,GROUND,propTop,surfaceAt}=await import('../js/world.js?v=20');
+const {S,IMG}=await import('../js/assets.js?v=20');
+const {buildMission,spawn}=await import('../js/missions.js?v=20');
+const {prepareStage,tickStage,drawStage,drawCrowd,lineUp}=await import('../js/stage.js?v=20');
+const {drawWater,holdSummit}=await import('../js/events.js?v=20');
+const {newPlayer,updatePlayer,sheetFor,drawPlayer,playerBox}=await import('../js/player.js?v=20');
+const {IN}=await import('../js/input.js?v=20');
+const {TYPES}=await import('../js/types.js?v=20');
+const {boom,updateParts}=await import('../js/fx.js?v=20');
+const {LANE}=await import('../js/enemies.js?v=20');
+const {bullet,updateBullets}=await import('../js/combat.js?v=20');
 
 const file=n=>fileURLToPath(new URL('../assets/'+n,import.meta.url));
-for(const n of ['reactions','outposts','street','pageant','bursts','pedestrians','decks','props','destr','items','city','soldier','stride','motion',...['lucien','josette'].flatMap(ch=>[ch,ch+'_heavy',ch+'_shotgun',ch+'_rocket'])]){
+for(const n of ['setpieces','reactions','outposts','street','pageant','bursts','pedestrians','decks','props','destr','items','city','soldier','stride','motion',...['lucien','josette'].flatMap(ch=>[ch,ch+'_heavy',ch+'_shotgun',ch+'_rocket'])]){
   const {cv}=await load(file(n+'.png'));
   S[n]={img:cv,white:cv,f:JSON.parse(readFileSync(file(n+'.json'))).frames};
 }
@@ -131,7 +131,7 @@ drawStage();
 const strip=()=>G.ctx.getImageData(0,GROUND-12,W,H-GROUND+12).data;
 const platform=strip();
 assert(platform.every((v,i)=>i%4!==3 || v===255));
-for(const tr of G.stage.trains)G.props=G.props.filter(p=>p!==tr.roof);
+for(const tr of G.stage.trains)G.props=G.props.filter(p=>p!==tr.roof && p!==tr.floor);
 G.stage.trains=[];
 TYPES.fire.update(fire);updateParts();
 assert(fire.dead && burst.base==null,'effect left floating on a missing train');

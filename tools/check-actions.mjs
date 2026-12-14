@@ -3,13 +3,13 @@ import {readFileSync} from 'node:fs';
 globalThis.window=globalThis;
 globalThis.addEventListener=()=>{};
 globalThis.fetch=async()=>({ok:false});
-const {G,GROUND}=await import('../js/world.js?v=19');
-const {S}=await import('../js/assets.js?v=19');
-const {newPlayer,updatePlayer,playerBox,hitPlayer}=await import('../js/player.js?v=19');
-const {IN}=await import('../js/input.js?v=19');
-const {TYPES}=await import('../js/types.js?v=19');
-const {specialPose}=await import('../js/actions.js?v=19');
-const {stepPose}=await import('../js/motion.js?v=19');
+const {G,GROUND}=await import('../js/world.js?v=20');
+const {S}=await import('../js/assets.js?v=20');
+const {newPlayer,updatePlayer,playerBox,hitPlayer}=await import('../js/player.js?v=20');
+const {IN}=await import('../js/input.js?v=20');
+const {TYPES}=await import('../js/types.js?v=20');
+const {specialPose}=await import('../js/actions.js?v=20');
+const {stepPose}=await import('../js/motion.js?v=20');
 for(const n of ['reactions','stride','actions','cast','motion',...['lucien','josette'].flatMap(ch=>[ch,ch+'_heavy',ch+'_shotgun',ch+'_rocket'])]){
   S[n]={f:JSON.parse(readFileSync(new URL('../assets/'+n+'.json',import.meta.url))).frames};
 }
@@ -83,7 +83,7 @@ for(const strike of ['air','sweep','dash',null]){
 assert.equal(hits,4);
 console.log('128 aim cases, backpedaling, rolls, recovery, returns, climbs, drops and four melee stances passed.');
 
-const {react,guardTop,order,shaken,preparePost,reinforcements}=await import('../js/tactics.js?v=19');
+const {react,guardTop,order,shaken,preparePost,reinforcements}=await import('../js/tactics.js?v=20');
 const guard=x=>({k:'soldier',x,y:GROUND,st:'idle',face:-1,gait:2});
 for(const difficulty of [0,1,2]){
   G.difficulty=difficulty;
@@ -116,3 +116,48 @@ for(const difficulty of [0,1,2]){
   G.cam.x=0;
 }
 console.log('Difficulty, cover, duck height, squad orders, morale and district reinforcements passed.');
+
+const {specs,rideFloor}=await import('../js/rides.js?v=20');
+for(const model of [undefined,...Object.keys(specs)])for(const driver of [0,1]){
+  const p=hero(driver);
+  const q=Object.assign(newPlayer(1-driver,205),{y:GROUND,ground:true,inv:0});
+  G.players=[p,q];G.stage={hulks:[]};
+  const v={k:'traction',model,x:200,y:rideFloor(model),hp:10,max:10};
+  G.ents=[v];G.frame=1;
+  step(p,{down:true});step(q,{down:true});
+  assert(v.rider===p && v.gunner===q);
+  for(let t=0;t<30;t++){
+    step(q,{left:true,up:true,fire:true});
+    step(p,{right:true});
+    assert(p.x===q.x && p.y===q.y && v.x===p.x);
+  }
+  assert(G.bullets.length>0 && G.bullets.every(b=>b.by===q&&b.vx<0&&b.vy<0));
+  if(!model){
+    step(p,{right:true,roll:true},{roll:true});
+    step(p,{left:true,roll:true});
+    step(p,{right:true});
+    assert(v.boost && v.speed>0);
+  }
+  if(model==='moto'){
+    for(let i=0;i<12;i++)step(p,{right:true,roll:true});
+    step(p,{right:true,roll:true,jump:true},{jump:true});
+    assert(v.wheelie===12 && p.vy<-6);
+  }
+  step(p,{},{exit:true});
+  assert(v.rider===q && !v.gunner && !p.veh && q.veh===v);
+  let hot=false;
+  for(let i=0;i<150;i++){step(q,{fire:true});hot||=v.hot}
+  assert(hot);
+  for(let i=0;i<70;i++)step(q);
+  assert(!v.hot && !v.heat);
+  step(q,{},{exit:true});
+  assert(!q.veh && !v.gunner && !v.rider);
+}
+{
+  const p=hero(0);
+  const q=Object.assign(newPlayer(1,224),{dead:42,y:GROUND,ground:true,inv:0});
+  G.players.push(q);
+  step(p,{down:true},{bomb:true});
+  assert(!q.dead && q.inv===120 && p.bombs===10 && !p.throwT);
+}
+console.log('All 12 driver/gunner pairs, drift release, wheelie jump, heat, handover and revive passed.');

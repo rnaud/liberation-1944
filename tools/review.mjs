@@ -40,7 +40,7 @@ await inGame(async page=>{
   }
   console.log('Two-player keyboard, hit-stop, controller and touch mappings passed.');
   for(let mi=0;mi<7;mi++){
-    for (const section of ['start','street','door','post','finish']) {
+    for (const section of ['start','street','door','post','ride',...(mi===0?['car']:[]),'finish']) {
       const {frames,label}=await page.evaluate(async ({mi,section})=>{
         const L=window.__lib,G=L.G;
         const modules=new URL(document.querySelector('script[type=module]').src);
@@ -48,9 +48,27 @@ await inGame(async page=>{
         const {doorX}=await import('./js/album.js'+modules.search);
         window.__bot=null;
         L.start(section!=='street');L.mission(mi);L.god();
-        const x={start:0,street:Math.floor(G.mission.end*.48),post:G.stage.post.x-330,door:doorX()-144,finish:G.mission.end-world.W}[section];
+        const driving=section==='ride'||section==='car';
+        const model=section==='car'?undefined:['tram','moto','launch','wing','blind','moto','wing'][mi];
+        const ride=G.spawns.find(s=>s.type==='traction' && s.model===model);
+        const x={car:Math.max(0,ride.x-223),ride:Math.max(0,ride.x-223),start:0,street:Math.floor(G.mission.end*.48),post:G.stage.post.x-330,door:doorX()-144,finish:G.mission.end-world.W}[section];
         if(x)L.warp(x);
-        tick(section==='post'?20:section==='finish' ? mi===6?513:162 :125);
+        if(driving){
+          G.banner=null;
+          tick(2);
+          if(!G.ents.some(e=>e.k==='traction' && e.model===model)){
+            const {spawn}=await import('./js/missions.js'+modules.search);
+            spawn(ride);
+          }
+          const v=G.ents.find(e=>e.k==='traction' && e.model===model);
+          for(const p of G.players)Object.assign(p,{x:v.x+p.id*10,y:world.GROUND,ground:true,vy:0});
+          window.__bot=(id,k)=>{k.down=true};
+          tick();
+          if(!v.rider || !v.gunner)throw Error('Could not board '+model);
+          window.__bot=null;
+        }
+        if(section==='post')G.banner=null;
+        if(!driving)tick(section==='post'?20:section==='finish' ? mi===6?513:162 :125);
         const strip=document.createElement('canvas');
         strip.width=6*world.W;strip.height=5*world.H;
         const ctx=strip.getContext('2d');
@@ -60,6 +78,13 @@ await inGame(async page=>{
           k.right=section!=='door' || (id===0 && G.players[0].x<doorX()-19);
           if(section==='door' && id===1)k.left=G.players[1].x>doorX()-94;
           if(section==='door')return;
+          if(driving){
+            k.right=!id || t<40;k.fire=!!id;k.left=!!id && t>=60;
+            k.up=!!id && t>=15 && t<58;
+            k.jump=!id && t>=28 && t<58;
+            k.roll=!id && t>7 && t<=30;
+            k.exit=t===74 && !id;return;
+          }
           if(section==='post'){k.right=id===1;k.fire=id===0 && t>50;return}
           k.roll=section==='start' && t===0 && !id;
           k.fire=true;
