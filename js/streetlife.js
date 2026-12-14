@@ -1,8 +1,8 @@
 // Decorative actors live in world space. They never consume combat spawns.
-import { G, GROUND, W, moveLedge, nearestPlayer, onScreen, rnd } from './world.js?v=21';
-import { spr } from './assets.js?v=21';
-import { debris, dust, loose, smoke, sparks } from './fx.js?v=21';
-import { sfx } from './audio.js?v=21';
+import { G, GROUND, W, moveLedge, nearestPlayer, onScreen, rnd } from './world.js?v=22';
+import { spr } from './assets.js?v=22';
+import { trace, debris, dust, loose, smoke, sparks } from './fx.js?v=22';
+import { sfx } from './audio.js?v=22';
 
 export function populate(s) {
   s.cafes = [[515,1710,2420,3420],[],[650],[],[],[],[700,1900]][G.mi]
@@ -17,6 +17,7 @@ function crumble(cafe) {
   const x=cafe.x, n=++cafe.step;
   cafe.next=G.frame+14;
   if(n===1)sfx.glass();else sfx.crunch();
+  trace(x+18*(n-2),n===1?7:4,217);
   debris(x,148,12,['#a3d4dd','#defaff','#729ea8']);
   if(n>=2){
     loose('life'+(6+n),x,137,2,-3);

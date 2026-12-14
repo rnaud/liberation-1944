@@ -6,17 +6,17 @@ import {blank,load,bounds} from './atlas.mjs';
 globalThis.window=globalThis;
 globalThis.addEventListener=()=>{};
 globalThis.fetch=async()=>({ok:false});
-const {G,W,H,GROUND,propTop,surfaceAt}=await import('../js/world.js?v=21');
-const {S,IMG}=await import('../js/assets.js?v=21');
-const {buildMission,spawn}=await import('../js/missions.js?v=21');
-const {prepareStage,tickStage,drawStage,drawCrowd,lineUp}=await import('../js/stage.js?v=21');
-const {drawWater,holdSummit}=await import('../js/events.js?v=21');
-const {newPlayer,updatePlayer,sheetFor,drawPlayer,playerBox}=await import('../js/player.js?v=21');
-const {IN}=await import('../js/input.js?v=21');
-const {TYPES}=await import('../js/types.js?v=21');
-const {boom,updateParts}=await import('../js/fx.js?v=21');
-const {LANE}=await import('../js/enemies.js?v=21');
-const {bullet,updateBullets}=await import('../js/combat.js?v=21');
+const {G,W,H,GROUND,propTop,surfaceAt}=await import('../js/world.js?v=22');
+const {S,IMG}=await import('../js/assets.js?v=22');
+const {buildMission,spawn}=await import('../js/missions.js?v=22');
+const {prepareStage,tickStage,drawStage,drawCrowd,lineUp}=await import('../js/stage.js?v=22');
+const {drawWater,holdSummit}=await import('../js/events.js?v=22');
+const {newPlayer,updatePlayer,sheetFor,drawPlayer,playerBox}=await import('../js/player.js?v=22');
+const {IN}=await import('../js/input.js?v=22');
+const {TYPES}=await import('../js/types.js?v=22');
+const {boom,updateParts}=await import('../js/fx.js?v=22');
+const {LANE}=await import('../js/enemies.js?v=22');
+const {bullet,updateBullets}=await import('../js/combat.js?v=22');
 
 const file=n=>fileURLToPath(new URL('../assets/'+n,import.meta.url));
 for(const n of ['setpieces','reactions','outposts','street','pageant','bursts','pedestrians','decks','props','destr','items','city','soldier','stride','motion',...['lucien','josette'].flatMap(ch=>[ch,ch+'_heavy',ch+'_shotgun',ch+'_rocket'])]){
@@ -143,6 +143,21 @@ assert(platform.every((v,i)=>v===stripData[i]),'train visible through station');
 G.state='win';
 updatePlayer(G.players[0]);
 assert(!G.players[0].ground);
+
+scene(4,100);
+for(let t=0;t<170;t++){G.frame++;tickStage(0)}
+assert(G.stage.trains.some(tr=>tr.near && tr.roof && tr.x<W));
+const crossing=G.stage.trains;
+for(const y of [0,2,-14]){
+  G.cam.y=y;
+  const track=()=>G.ctx.getImageData(0,210-y,W,H-210+y).data;
+  clear();drawStage();
+  const during=track();
+  G.stage.trains=[];
+  clear();drawStage();
+  assert.deepEqual(during,track(),'train covered the foreground track');
+  G.stage.trains=crossing;
+}
 
 scene(2,1540);
 const ride=G.spawns.find(s=>s.model==='launch');

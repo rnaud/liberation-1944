@@ -1,16 +1,16 @@
 // Moving scenery and optional high paths. All timing belongs to the simulation.
-import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=21';
-import { traffic,drawTraffic } from './routes.js?v=21';
-import { preparePost, drawPost, reinforcements } from './tactics.js?v=21';
-import { bistroStep, bistroDraw } from './bistro.js?v=21';
-import { setupEvents, tickEvents, drawEvents } from './events.js?v=21';
-import { spawn } from './missions.js?v=21';
-import { populate, streetStep, drawLife } from './streetlife.js?v=21';
-import { civilian } from './motion.js?v=21';
-import { spr, IMG } from './assets.js?v=21';
-import { makeProp, breakProp } from './props.js?v=21';
-import { sfx } from './audio.js?v=21';
-import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=21';
+import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=22';
+import { traffic,drawTraffic } from './routes.js?v=22';
+import { preparePost, drawPost, reinforcements } from './tactics.js?v=22';
+import { bistroStep, bistroDraw } from './bistro.js?v=22';
+import { setupEvents, tickEvents, drawEvents } from './events.js?v=22';
+import { spawn } from './missions.js?v=22';
+import { populate, streetStep, drawLife } from './streetlife.js?v=22';
+import { civilian } from './motion.js?v=22';
+import { spr, IMG } from './assets.js?v=22';
+import { makeProp, breakProp } from './props.js?v=22';
+import { sfx } from './audio.js?v=22';
+import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=22';
 
 export function prepareStage() {
   G.stage = { hulks:[], crossings: [80, 1010, 1990], trains: [], rescued: false, crowd: [] };
@@ -150,6 +150,11 @@ export function drawStage() {
   if(G.mi===2) spr('street','barge',G.cam.x+boatX(),180+Math.round(Math.sin(G.frame/20)),false,{sc:.76});
   drawLife(stage);bistroDraw(stage);
   for (const tr of stage.trains) {
+    // The yard's foreground track starts at 210, in front of both trains.
+    const behindTrack=G.mi===4 && tr.near;
+    if(behindTrack){
+      c.save();c.beginPath();c.rect(0,0,W,210-G.cam.y);c.clip();
+    }
     if (tr.age < 45) {
       if (tr.age % 14 < 7) { c.mode = 'emit'; c.fillStyle = '#ffb54d'; c.fillRect(2, 142, 4, 12); c.mode = 'skip'; }
     } else for (let i = 0; i < 3; i++) {
@@ -161,6 +166,7 @@ export function drawStage() {
         if(i) spr('decks','lift',x+(tr.near?-112:112),tr.y,false,{sc:.26});
       }
     }
+    if(behindTrack)c.restore();
   }
   // The near station edge occludes both passing trains. People and
   // freight are always rendered after this strip, even during a crossing.

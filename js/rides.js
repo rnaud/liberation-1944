@@ -1,8 +1,8 @@
-import { G, GROUND, popup, clamp } from './world.js?v=21';
-import { S, spr } from './assets.js?v=21';
-import { fleet } from './tour.js?v=21';
-import { loose, sparks, debris } from './fx.js?v=21';
-import { sfx } from './audio.js?v=21';
+import { G, GROUND, popup, clamp } from './world.js?v=22';
+import { S, spr } from './assets.js?v=22';
+import { fleet } from './tour.js?v=22';
+import { loose, sparks, debris } from './fx.js?v=22';
+import { sfx } from './audio.js?v=22';
 
 // Acceleration, coasting and suspension vary independently of the hero.
 // The launch rides the river below the footpath. Its physics, boarding
@@ -35,7 +35,7 @@ export function park(v){
   }
 }
 export function drive(p,k,hit){
-  const v=p.veh,d=specs[v.model],dir=Number(!!k.right)-Number(!!k.left);
+  const v=p.veh,d=specs[v.model],dir=v.model==='blind' && k.lock ? 0 : Number(!!k.right)-Number(!!k.left);
   if(v.landing)v.landing--;
   let goal=dir*d.speed,rate=dir?d.acc:d.drag;
   if(v.model==='tram'){
@@ -74,7 +74,7 @@ export function rideAim(p,k) {
   const model=p.veh.model, d=specs[model];
   const horizontal=Number(!!k.right)-Number(!!k.left);
   const dy=k.up ? -1 : model==='wing' && k.down ? 1 : 0;
-  const dx=dy ? horizontal : p.face;
+  const dx=dy ? horizontal : model==='blind' && horizontal ? horizontal : p.face;
   const v=p.veh;
   const side=v.facing||p.face;
   const seat=v.gunner===p?rearSeat[model||'car']:seats[model]||0;
@@ -111,7 +111,7 @@ export function drawRide(v,sheetFor){
       if(windowWidth){
         c.beginPath();c.rect(x*sign-windowWidth/2,-49,windowWidth,16);c.clip();
       }
-      spr(sheet,id,G.cam.x+x*sign,G.cam.y-base+crop*sc+(v.landing||0)*.4,actor.face<0,{sc,crop});
+      spr(sheet,id,G.cam.x+x*sign,G.cam.y-base+crop*sc+(v.landing||0)*.4,(aim?.vx||actor.face)<0,{sc,crop});
       c.restore();
     };
     if(v.model==='blind'){

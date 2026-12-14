@@ -8,7 +8,7 @@ if (!output) throw Error('Pass the output HTML path');
 const {outputFiles} = buildSync({absWorkingDir: root, entryPoints: ['js/main.js'], bundle: true, format: 'iife', write: false});
 const files = {};
 for (const path of readdirSync(root + '/assets', {recursive:true})) {
-  const mime = {png:'image/png',json:'application/json',mp3:'audio/mpeg'}[path.split('.').pop()];
+  const mime = {png:'image/png',json:'application/json',mp3:'audio/mpeg',wav:'audio/wav'}[path.split('.').pop()];
   if (!mime) continue;
   files['assets/' + path] = 'data:' + mime + ';base64,' + readFileSync(root + '/assets/' + path).toString('base64');
 }

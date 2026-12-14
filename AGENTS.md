@@ -13,4 +13,7 @@ Use the project's Nano Banana 3 pipeline for pixel art. Keep credentials and the
 - Test Down + Jump on stacked ledges, moving roofs and every vehicle. Check the dedicated action, a quick release during hit-stop and holding Down after exit. Compare the crouched head against both a high shot and one through the beret. Check upward and diagonal fire while moving in both directions.
 - For balance comparisons, start each district on its own with the same seeds, no invulnerability or continues. Compare holding Right + Fire, adding deliberate vehicle boarding, and active play. Recheck the full campaign with both player counts.
 
-Run `node tools/check-motion.mjs` and `node tools/check-grounding.mjs` from this directory. For visual changes, inspect rendered gameplay and the exported video when one is provided. A green test cannot establish that a pose looks natural.
+- Compare the foreground under the rail yard and Métro trains before and during a crossing. Check seated gunner direction against the shot while the driver steers away. Check both players remain visible on split heights. Inspect the first lift frame for a panorama jump and the last for matching feet.
+- Watch the district clips at normal speed and quarter speed in `review/index.html` after `npm run review`. Check continued play with `npm run campaign` and the four input strategies with `npm run balance`.
+
+Run `npm test` from this directory. For visual changes, inspect rendered gameplay and the exported video when one is provided. A green test cannot establish that a pose looks natural.

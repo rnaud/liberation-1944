@@ -8,11 +8,20 @@ const dir='review';
 mkdirSync(dir,{recursive:true});
 const clips=[];
 await inGame(async page=>{
+  async function still(name,n){
+    const data=await page.evaluate(n=>{tick(n);qa.render();return document.querySelector('#game').toDataURL().split(',')[1]},n);
+    writeFileSync(dir+'/'+name+'.png',Buffer.from(data,'base64'));
+  }
+  await still('title',65);
+  await still('attract',552);
+  for(let i=0;i<7;i++)await still('tour-'+i,300);
   await page.keyboard.press('Enter');
-  await page.evaluate(()=>tick(30));
+  await still('briefing',30);
+  assert(await page.evaluate(()=>__lib.G.brief>0));
   await page.keyboard.press('Enter');
   await page.evaluate(()=>tick(35));
   assert.equal(await page.evaluate(()=>__lib.mode),'game');
+  assert.equal(await page.evaluate(()=>__lib.G.brief),0);
   await page.evaluate(()=>{__lib.start(true); tick(70); __lib.G.hitstop=2});
   for(const key of ['v','t'])await page.keyboard.press(key);
   assert.deepEqual(await page.evaluate(()=>{tick(3);return __lib.players.map(p=>p.roll)}),[22,22]);

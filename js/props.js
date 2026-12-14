@@ -1,8 +1,8 @@
 // Street furniture and destructibles. Decor stands on the sidewalk; cover and destructibles stand on the road.
-import { G, H, GROUND, rnd } from './world.js?v=21';
-import { S, spr } from './assets.js?v=21';
-import { shadow, boom, debris, smoke, sparks, wreckage } from './fx.js?v=21';
-import { sfx } from './audio.js?v=21';
+import { G, H, GROUND, rnd } from './world.js?v=22';
+import { S, spr } from './assets.js?v=22';
+import { trace, shadow, boom, debris, smoke, sparks, wreckage } from './fx.js?v=22';
+import { sfx } from './audio.js?v=22';
 
 // sheet, frame, back = decor on the sidewalk, tops = platform heights as fractions of the sprite height from its top (or px if > 1)
 export const PROPDEF = {
@@ -51,6 +51,8 @@ export function breakProp(p) {
   if (p.dead) return; p.dead = true;
   const cx = p.x, cy = p.foot - p.h / 2;
   if (p.n === 'car' || p.n === 'cart' || p.n === 'scaffold' || p.n === 'crates') wreckage(cx, p.foot, p.n === 'car');
+  const scar={cart:5,drum:6,crates:3,scaffold:4,car:7}[p.d.brk];
+  if(scar!=null)trace(cx,scar);
   switch (p.d.brk) {
     case 'car': boom(cx, p.foot - 10, 1.7); G.pendingBlasts.push({ x: cx, y: p.foot - 20, r: 89, by:p.by, dmg: 12, t: 2 }); G.props.push(makeProp('wreck', cx)); for (let i = 0; i < 4; i++) smoke(cx + rnd(-30, 30), p.foot - 40, 1.2); break;
     case 'drum': boom(cx, p.foot - 4, 1.35); G.pendingBlasts.push({ x: cx, y: p.foot - 16, r: 79, by:p.by, dmg: 10, t: 4 }); break;

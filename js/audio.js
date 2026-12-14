@@ -2,14 +2,15 @@
 // at runtime from layered noise and oscillators, with a reverb send that gets bigger in the Métro tunnels.
 const MUS = 0.75; // music bus level: the Lyria tracks sit under the effects but stay audible in a firefight
 let ac, master, comp, sfxBus, musBus, voxBus, verb, verbSend, noiseBuf, muted = false;
-const V = 4;
+const V = 5;
+const dialogue=['marcel','camille','tram','boat','flood','tower','revive','roof'].map(id=>'v_'+id);
 const MUSIC = ['title', 'm1', 'm2', 'm3', 'boss', 'clear', 'over', 'win'];
 const VOICES = ['heavy', 'shotgun', 'rocket', 'bombs', 'm1', 'm2', 'm3', 'go', 'clear', 'danger', 'win', 'over', 'cont', 'car',
   'merci_f', 'merci_m', 'josette', 'lucien', 'hurt_m', 'hurt_f', 'die1', 'die2', 'die3', 'alert'];
 const raw = {}, buf = {};
 // fetch the files straight away; decoding waits for the AudioContext (first key press)
-const fetched = Promise.all([...MUSIC, ...VOICES.map(v => 'v_' + v)].map(n =>
-  fetch(`assets/audio/${n}.mp3?v=${V}`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) raw[n] = b; }).catch(() => {})));
+const fetched = Promise.all([...MUSIC,...dialogue, ...VOICES.map(v => 'v_' + v)].map(n =>
+  fetch(`assets/audio/${n}.${dialogue.includes(n)?'wav':'mp3'}?v=${V}`).then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) raw[n] = b; }).catch(() => {})));
 
 export function initAudio() {
   if (ac) { if (ac.state === 'suspended') ac.resume(); return; }

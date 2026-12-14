@@ -1,11 +1,11 @@
-import { attachPart } from './encounters.js?v=21';
-import { specs, rideFloor } from './rides.js?v=21';
-import { districts } from './districts.js?v=21';
+import { attachPart } from './encounters.js?v=22';
+import { specs, rideFloor } from './rides.js?v=22';
+import { districts } from './districts.js?v=22';
 // Each lists its scenery, its props, and a spawn script triggered as the camera's left edge passes `at`.
-import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=21';
-import { IMG } from './assets.js?v=21';
-import { makeProp } from './props.js?v=21';
-import { sfx, music, voice } from './audio.js?v=21';
+import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=22';
+import { IMG } from './assets.js?v=22';
+import { makeProp } from './props.js?v=22';
+import { sfx, music, voice } from './audio.js?v=22';
 
 export const MISSIONS = [
   {
@@ -91,7 +91,7 @@ export function buildMission(i) {
 export function spawn(s) {
   const cam = G.cam;
   const span=s.bridge ? G.stage.spans.find(b=>s.x>b.x0 && s.x<b.x1 && !b.drop && !b.gone) : null;
-  if (s.type === 'hostage') { G.ents.push({ k: 'hostage', x: s.x, y: span?.top ?? propTop(s.x,-Infinity,true), t: 0, st: 'tied', drop: s.drop, route: s.route }); return; }
+  if (s.type === 'hostage') { G.ents.push({ k: 'hostage', job:Math.floor(s.x/83)%4, x: s.x, y: span?.top ?? propTop(s.x,-Infinity,true), t: 0, st: 'tied', drop: s.drop, route: s.route }); return; }
   if (s.type === 'traction') { G.ents.push({ k: 'traction', x: s.x, y: rideFloor(s.model), model:s.model, hp: specs[s.model]?.hp||10, max: specs[s.model]?.hp||10, t: 0 }); return; }
   if (s.lock) G.lockX = cam.x;
   if (s.type === 'sidecar') { G.ents.push({ k: 'sidecar', x: cam.x + W + 70, y: GROUND + 2, hp: 12, t: 0, cd: 70, delay: s.delay || 0 }); sfx.engine(); return; }
@@ -136,37 +136,61 @@ function tileLayer(ctx, img, par, y) {
 export function drawBackground(m = G.mission, camX = G.cam.x) {
   const ctx = G.ctx, H = 270, cx = G.cam.x; G.cam.x = camX;
   ctx.fillStyle = m.dark ? '#120e12' : '#2a1a30'; ctx.fillRect(0, 0, W, H);
+  const rise=-G.cam.y;
   if(m.far==='seine'){
     const dx=Math.round((IMG.seine.width-W)*camX/(m.end-W));
-    ctx.drawImage(IMG.seine,dx,0,W,217,0,0,W,217);
+    ctx.drawImage(IMG.seine,dx,0,W,217,0,0,W,217+rise);
     tileLayer(ctx,IMG.wharf,1,213-G.cam.y);
     G.cam.x=cx; return;
   }
   if (m.far) tileLayer(ctx, IMG[m.far], 0.12, -6);
-  for (const [name] of m.mid) { const img = IMG[name]; tileLayer(ctx, img, m.midPar, H - 70 + 8 - img.height); }
+  for (const [name] of m.mid) {
+    const img=IMG[name],y=H-70+8-img.height+rise;
+    if(y>0)tileLayer(ctx,img,m.midPar,0);
+    tileLayer(ctx,img,m.midPar,y);
+  }
+  const panoramaOffset=img=>Math.round((img.width-W)*(m.panorama==='tour'?.5:1)*camX/(m.end-W));
+  const floor=img=>{
+    for(let x=-Math.round(camX%img.width);x<W;x+=img.width)
+      ctx.drawImage(img,0,210,img.width,60,x,210+rise,img.width,60);
+  };
   if(G.stage?.summit || G.stage?.liftsUp){
-    const dy=-G.cam.y;
-    ctx.drawImage(G.stage.summit?IMG.summit:IMG.shaft,0,dy);
+    const s=G.stage,t=s.summit?320:s.climb;
+    // The base, shaft and summit share a contact line. Pan the distant
+    // view separately while the nearby girders travel at elevator speed.
+    const layer=(img,alpha,pan=0)=>{
+      if(!alpha)return;
+      ctx.save();ctx.globalAlpha=alpha;
+      const cut=Math.round(20-pan);
+      ctx.drawImage(img,0,cut,W,210-cut,0,0,W,210+rise);
+      ctx.drawImage(img,0,210,W,60,0,210+rise,W,60);
+      ctx.restore();
+    };
+    if(t<45){
+      ctx.drawImage(IMG.tour,panoramaOffset(IMG.tour),0,W,210,0,0,W,210+rise);
+      floor(IMG.tour);
+    }
+    if(t<320)layer(IMG.shaft,Math.min(1,t/45),t/16);
+    if(t>265)layer(IMG.summit,(t-265)/55,20);
     G.cam.x=cx;return;
   }
   if (m.panorama) {
     const img = IMG[m.panorama];
     // Let the tower settle at center for the finale. Keep the floor locked to play speed.
-    const dx = Math.round((img.width-W) * (m.panorama === 'tour' ? .5 : 1) * camX / (m.end-W));
-    ctx.drawImage(img, dx,0,W,210,0,0,W,210);
+    const dx=panoramaOffset(img);
+    ctx.drawImage(img, dx,0,W,210,0,0,W,210+rise);
     if(G.mi===5 && G.stage?.flood && !G.boss){
       const out=G.frame%163;
       ctx.fillStyle=out<8 || out>13 && out<33?'rgba(3,4,14,.8)':'rgba(5,6,16,.28)';
-      ctx.fillRect(0,0,W,210);
+      ctx.fillRect(0,0,W,210+rise);
     }
-    for (let x = -Math.round(camX % img.width); x < W; x += img.width)
-      ctx.drawImage(img,0,210,img.width,60,x,210,img.width,60);
+    floor(img);
     G.cam.x = cx; return;
   }
-  const g = IMG[m.ground]; tileLayer(ctx, g, 1, H - g.height);
+  const g = IMG[m.ground]; tileLayer(ctx, g, 1, H - g.height + rise);
   if(G.mi===1 && camX>1300 && camX<2070){
     const darkness=Math.min(1,(camX-1300)/110,(2070-camX)/110);
-    ctx.fillStyle='rgba(8,7,16,'+(.86*darkness)+')';ctx.fillRect(0,0,W,208);
+    ctx.fillStyle='rgba(8,7,16,'+(.86*darkness)+')';ctx.fillRect(0,0,W,208+rise);
   }
   if (m.dark) { // tunnel gloom at the top of the screen
     const gr = ctx.createLinearGradient(0, 0, 0, 60); gr.addColorStop(0, 'rgba(10,6,10,0.85)'); gr.addColorStop(1, 'rgba(10,6,10,0)'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, 60);

@@ -3,13 +3,13 @@ import {readFileSync} from 'node:fs';
 globalThis.window=globalThis;
 globalThis.addEventListener=()=>{};
 globalThis.fetch=async()=>({ok:false});
-const {G,GROUND}=await import('../js/world.js?v=21');
-const {S}=await import('../js/assets.js?v=21');
-const {newPlayer,updatePlayer,playerBox,hitPlayer}=await import('../js/player.js?v=21');
-const {IN}=await import('../js/input.js?v=21');
-const {TYPES}=await import('../js/types.js?v=21');
-const {specialPose}=await import('../js/actions.js?v=21');
-const {stepPose}=await import('../js/motion.js?v=21');
+const {G,GROUND}=await import('../js/world.js?v=22');
+const {S}=await import('../js/assets.js?v=22');
+const {newPlayer,updatePlayer,playerBox,hitPlayer}=await import('../js/player.js?v=22');
+const {IN}=await import('../js/input.js?v=22');
+const {TYPES}=await import('../js/types.js?v=22');
+const {specialPose}=await import('../js/actions.js?v=22');
+const {stepPose}=await import('../js/motion.js?v=22');
 for(const n of ['reactions','stride','actions','cast','motion',...['lucien','josette'].flatMap(ch=>[ch,ch+'_heavy',ch+'_shotgun',ch+'_rocket'])]){
   S[n]={f:JSON.parse(readFileSync(new URL('../assets/'+n+'.json',import.meta.url))).frames};
 }
@@ -83,7 +83,7 @@ for(const strike of ['air','sweep','dash',null]){
 assert.equal(hits,4);
 console.log('128 aim cases, backpedaling, rolls, recovery, returns, climbs, drops and four melee stances passed.');
 
-const {react,guardTop,order,shaken,preparePost,reinforcements}=await import('../js/tactics.js?v=21');
+const {react,guardTop,order,shaken,preparePost,reinforcements}=await import('../js/tactics.js?v=22');
 const guard=x=>({k:'soldier',x,y:GROUND,st:'idle',face:-1,gait:2});
 for(const difficulty of [0,1,2]){
   G.difficulty=difficulty;
@@ -117,7 +117,7 @@ for(const difficulty of [0,1,2]){
 }
 console.log('Difficulty, cover, duck height, squad orders, morale and district reinforcements passed.');
 
-const {specs,rideFloor}=await import('../js/rides.js?v=21');
+const {specs,rideFloor}=await import('../js/rides.js?v=22');
 for(const model of [undefined,...Object.keys(specs)])for(const driver of [0,1]){
   const p=hero(driver);
   const q=Object.assign(newPlayer(1-driver,205),{y:GROUND,ground:true,inv:0});
@@ -145,6 +145,10 @@ for(const model of [undefined,...Object.keys(specs)])for(const driver of [0,1]){
   }
   step(p,{},{exit:true});
   assert(v.rider===q && !v.gunner && !p.veh && q.veh===v);
+  if(model==='blind'){
+    for(let t=0;t<18;t++)step(q,{lock:true,left:true});
+    assert(v.speed===0 && v.facing===1 && v.aim.vx<0,'Turret reversed the hull');
+  }
   let hot=false;
   for(let i=0;i<150;i++){step(q,{fire:true});hot||=v.hot}
   assert(hot);
@@ -161,3 +165,38 @@ for(const model of [undefined,...Object.keys(specs)])for(const driver of [0,1]){
   assert(!q.dead && q.inv===120 && p.bombs===10 && !p.throwT);
 }
 console.log('All 12 driver/gunner pairs, drift release, wheelie jump, heat, handover and revive passed.');
+
+const {verticalFrame}=await import('../js/framing.js?v=22');
+const {bullet,updateBullets}=await import('../js/combat.js?v=22');
+const {trace}=await import('../js/fx.js?v=22');
+const {attachPart,partHit}=await import('../js/encounters.js?v=22');
+{
+  const p=hero(0,{y:77});
+  G.missionT=200;G.quake=0;
+  for(let i=0;i<40;i++)verticalFrame();
+  assert(G.cam.y<-30 && p.y-G.cam.y>108);
+  G.players.push(Object.assign(newPlayer(1,220),{y:GROUND}));
+  verticalFrame();
+  assert(GROUND-G.cam.y<=260,'Partner fell out of view');
+  G.reduced=true;verticalFrame();assert.equal(G.cam.y,0);
+}
+{
+  const p=hero(0,{crouch:true});
+  G.frame=1000;
+  bullet({x:p.x-10,y:GROUND-58,vx:2,vy:0});
+  for(let i=0;i<18;i++)updateBullets();
+  assert(p.score===50 && !p.dead);
+  G.stage={};for(let i=0;i<200;i++)trace(i*32,2);
+  assert.equal(G.stage.marks.length,80);
+  G.stage.room={};trace(50,3);assert.equal(G.stage.marks.at(-1).key,2);
+}
+for(const k of ['mill','draisine','tank','dirigible','pump','walker']){
+  const e={x:320,y:236,k,st:'fight'};
+  attachPart(e);
+  const b={x:e.x+e.part.x,y:e.y-e.part.y,dmg:3};
+  assert(!partHit(e,b));
+  b.y=e.y+e.part.y;
+  while(e.part.hp)assert(partHit(e,b));
+  assert(!partHit(e,b) && e.stun>0);
+}
+console.log('Co-op camera, graze reward, bounded wreckage and breakable parts passed.');

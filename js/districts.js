@@ -1,5 +1,5 @@
 // Encounters are authored in world coordinates. Mobile arrivals use camera triggers.
-import { W } from './world.js?v=21';
+import { W } from './world.js?v=22';
 function district(number, sub, panorama, light, sound, end, props, script, final) {
   return {
     name: 'MISSION ' + number, sub, panorama, light, sound, end, final, props,
@@ -30,7 +30,7 @@ export const districts = [
   district(4,'LES TOITS - BELLEVILLE','roofs','day',0,3330,[
     ['crates',350],['walk',490],['scaffold',660],['drum',794],['awning',1040],
     ['cart',1390],['scaffold',1620],['walk',1745],['walk',1883],['crates',2040],
-    ['drum',2180],['barricade',2460],['scaffold',2670],['crates',2890],['walk',3122],
+    ['drum',2180],['barricade',2460],['scaffold',2670],['crates',2890],['walk',3010],
   ],({cast,rescue,pair,guard})=>{
     pair(430); guard(510,{onTop:true}); rescue(660,'heavy'); guard(770,{enter:true}); guard(890,{gag:'smoke'});
     rescue(1040,'medal',true); guard(1270,{nade:true}); cast(1410,'officer');
@@ -53,7 +53,7 @@ export const districts = [
   district(6,'SOUS PARIS - LES VOUTES','vault','metro',1,3210,[
     ['lamp',180],['pier',410],['drum',610],['lamp',800],['pier',960],['lamp',1260],
     ['crates',1380],['pier',1490],['drum',1720],['lamp',1850],['sand',2040],
-    ['pier',2190],['pier',2298],['lamp',2440],['barricade',2580],['crates',2760],['walk',3046],
+    ['pier',2190],['pier',2298],['lamp',2440],['barricade',2580],['crates',2760],['walk',2910],
   ],({cast,rescue,guard,pair,arrival})=>{
     guard(410,{onTop:true}); guard(565,{enter:true}); rescue(710,'heavy'); pair(820);
     rescue(960,'medal',true); guard(1230,{nade:true}); guard(1380,{onTop:true});

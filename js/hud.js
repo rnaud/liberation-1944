@@ -1,12 +1,13 @@
 // HUD, banners, title, tally, game over and the ending.
-import { G, W, H } from './world.js?v=21';
-import { S, IMG, ui } from './assets.js?v=21';
-import { drawText, drawTextC, textWidth } from './font.js?v=21';
-import { assistTarget } from './crew.js?v=21';
-import { nearbyGrenade } from './actions.js?v=21';
-import { WEAPONS } from './player.js?v=21';
-import { TYPES } from './types.js?v=21';
-import { p2Joined, contextAction } from './input.js?v=21';
+import { G, W, H } from './world.js?v=22';
+import { S, IMG, ui } from './assets.js?v=22';
+import { drawText, drawTextC, textWidth } from './font.js?v=22';
+import { portrait } from './presentation.js?v=22';
+import { assistTarget } from './crew.js?v=22';
+import { nearbyGrenade } from './actions.js?v=22';
+import { WEAPONS } from './player.js?v=22';
+import { TYPES } from './types.js?v=22';
+import { p2Joined, contextAction } from './input.js?v=22';
 
 const ctx = () => G.ctx;
 function panel(x, y, w, h) { const c = ctx(); c.fillStyle = 'rgba(20,14,24,0.72)'; c.fillRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); }
@@ -21,10 +22,7 @@ function playerPanel(pl, right) {
   const px = right ? W - 32 : 6;
   // portrait in a frame
   c.fillStyle = '#1a1020'; c.fillRect(px - 1, 4, 28, 30); c.fillStyle = pl.id ? '#d04a3a' : '#3a6ad0'; c.fillRect(px, 5, 26, 28);
-  if(pl.alt){
-    const f=S.stride.f[pl.alt+'smgbase'];
-    c.drawImage(S.stride.img,f.x+Math.max(0,f.ax-13),f.y,26,28,px,5,26,28);
-  }else ui('portraits', pl.ch==='josette'?1:0, px, pl.dead && pl.dead < 15 ? 7 : 5);
+  portrait(pl.alt||pl.ch,px+13,pl.dead && pl.dead<15?7:6,.34,right);
   if (pl.dead) { c.fillStyle = 'rgba(210,42,34,0.46)'; c.fillRect(px, 5, 26, 28); }
   if (pl.out) { c.fillStyle = 'rgba(10,6,14,0.6)'; c.fillRect(px, 5, 26, 28); }
   const tx = right ? x0 : x0 + 30;
@@ -100,6 +98,10 @@ export function drawHUD(clearTime) {
     labels.push({x:cx,y,half});
     drawTextC(c,p.text,cx,y,p.c,1);
   }
+  if(G.state==='play' && !G.run && !G.boss){
+    for(const p of G.players)if(p.streak>=3 && G.frame-p.chainAt<120 && !p.dead)
+      drawTextC(c,'CHAIN X'+p.streak,p.id?306:174,29,p.id?'#ffafa3':'#9fd8ff');
+  }
   if (G.state === 'clear' && clearTime > 12) drawTextC(c, 'MISSION COMPLETE!', W / 2, 90, '#ffcf5c', 3, '#1a1020');
 }
 
@@ -150,7 +152,7 @@ export function drawOver(t, cont) {
 
 export function drawEnding(t) {
   const c = ctx();
-  if (t > 200) {
+  if (t > 200 && t<375) {
     c.fillStyle = 'rgba(12,8,16,0.55)'; c.fillRect(0, 47, W, 110);
     results(c,111);
     drawTextC(c,G.run===2?'BOSS RUSH COMPLETE':G.stage.ending,240,54,'#ffe27a',2);

@@ -1,10 +1,10 @@
 // Set pieces use world coordinates so a second player can take the lower route.
-import { G, W, GROUND, moveLedge, onScreen, popup, clamp } from './world.js?v=21';
-import { IN } from './input.js?v=21';
-import { spr, IMG } from './assets.js?v=21';
-import { smoke, debris, dust, sparks, loose } from './fx.js?v=21';
-import { sfx } from './audio.js?v=21';
-import { spawn } from './missions.js?v=21';
+import { G, W, GROUND, moveLedge, onScreen, popup, clamp } from './world.js?v=22';
+import { IN } from './input.js?v=22';
+import { spr, IMG } from './assets.js?v=22';
+import { smoke, debris, dust, sparks, loose } from './fx.js?v=22';
+import { sfx,voice } from './audio.js?v=22';
+import { spawn } from './missions.js?v=22';
 
 const top=(x,y,w,key)=>({n:'roof',transient:true,d:{},x,x0:x-w/2,x1:x+w/2,top:y,tops:[y],key});
 const over=(p,b)=>p.x>b.x0 && p.x<b.x1;
@@ -13,7 +13,7 @@ function cue(text,sub){G.banner={text,sub,t:0,small:true};sfx.bell()}
 export function setupEvents(s){
   s.spans=[];s.water=290;s.elevation=0;
   if(G.mi===2)s.water=241;
-  if(G.run===2){if(G.mi===5)tide(s);return}
+  if(G.run===2)return;
   if(G.mi===2){
     // The bridge occupies a dedicated stretch between the crates and the sandbags.
     for(const x of [2160,2312,2464,2616])s.spans.push(top(x,183,153,'bridge'));
@@ -52,7 +52,7 @@ function tide(s){
   if(G.mi===2){
     s.water=241;
   }else if(G.mi===5 && G.cam.x>750){
-    if(!s.flood){s.flood=1;cue('LA CRUE !','JUMP BETWEEN PONTOONS')}
+    if(!s.flood){s.flood=1;voice('flood');cue('LA CRUE !','JUMP BETWEEN PONTOONS')}
     if(!s.surge)s.water=G.lockX==null?Math.max(179,s.water-.118):Math.min(290,s.water+1);
   }
   for(const p of G.players){
@@ -81,7 +81,8 @@ export function holdSummit(){
     s.liftsUp=[top(G.cam.x+80,188,130,'lift'),top(G.cam.x+227,136,130,'lift')];
     G.props.push(...s.liftsUp);
     cue('PREMIER ETAGE','RIDE THE LIFTS   REACH THE TOP FOR A BONUS');
-    s.climb=0;
+    s.climb=0;voice('tower');
+    s.marks=[];
   }
   const t=++s.climb;
   s.elevation=t*1.25;
@@ -104,16 +105,16 @@ export function tickEvents(s){
     if(!s.surge)s.water=245;
   }
   for(const h of s.hulks)if(h.y<GROUND)h.y=Math.min(GROUND,h.y+(h.vy+=.3));
-  if(G.run===2)return;
+  if(G.run===2){if(G.mi===5)tide(s);return}
   if(G.mi===2 || G.mi===3){
     if(!s.cued && G.cam.x>(G.mi===2?1510:820)){
-      s.cued=true;cue(G.mi===2?'LE PONT !':'SUR LES TOITS !',G.mi===2?'TAKE THE BOAT OR CROSS THE BRIDGE':'BOUNCE ON THE LAUNDRY')
+      s.cued=true;voice(G.mi===2?'boat':'roof');cue(G.mi===2?'LE PONT !':'SUR LES TOITS !',G.mi===2?'TAKE THE BOAT OR CROSS THE BRIDGE':'BOUNCE ON THE LAUNDRY')
     }
     crossing(s);
   }
   if(G.mi===5 || G.mi===2)tide(s);
   if(G.mi===4)pursuit(s);
-  if(G.mi===0 && !s.tramCue && G.cam.x>2090){s.tramCue=true;cue('SANS FREINS !','BOARD THE RUNAWAY TRAM')}
+  if(G.mi===0 && !s.tramCue && G.cam.x>2090){s.tramCue=true;voice('tram');cue('SANS FREINS !','BOARD THE RUNAWAY TRAM')}
   if(G.mi===1 && !s.metroCue && G.cam.x>110){s.metroCue=true;cue('CORRESPONDANCE','DROP FROM THE ROOF TO RIDE INSIDE')}
 }
 export function drawEvents(s){

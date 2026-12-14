@@ -1,7 +1,7 @@
 // Visual effects: explosions, smoke, dust, impacts, muzzle flashes, debris, casings. Authored sprites where we have them.
-import { G, GROUND, GRAV, rnd, propTop } from './world.js?v=21';
-import { S, spr } from './assets.js?v=21';
-import { sfx } from './audio.js?v=21';
+import { G, GROUND, GRAV, rnd, propTop } from './world.js?v=22';
+import { S, spr } from './assets.js?v=22';
+import { sfx } from './audio.js?v=22';
 
 const P = (o) => G.parts.push({ t: 0, ...o });
 // Props keep moving independently of their owner, even when it has already gone.
@@ -17,11 +17,26 @@ export function wreckage(x, y, vehicle) {
     for (let i = 0; i < 4; i++) loose('plank', x + i * 11 - 20, y - 50, (i - 1.5) * 1.4, -2 - i, 145 + i * 15);
   }
 }
+export function trace(x,key,y=GROUND+1){
+  if(!G.stage || G.stage.room)return;
+  const marks=G.stage.marks??=[];
+  if(marks.some(m=>m.key===key && Math.abs(x-m.x)<16))return;
+  marks.push({x,y,key,flip:Math.round(x)%2===0});
+  if(marks.length>80)marks.shift();
+}
+export function drawMarks(){
+  for(const m of G.stage.marks||[]){
+    if(m.x<G.cam.x-34 || m.x>G.cam.x+514)continue;
+    spr('traces',m.key,m.x,m.y,m.flip,{alpha:m.key<2?.75:.9});
+  }
+}
 export function boom(x, y, big = 1, quiet = false) {
   // A footed plume needs a floor. Elevated impacts expand around the hit.
   const floor = propTop(x, y - 2);
   const base = floor-y <= 12 ? floor : null;
   P({ k: 'boom', x, y, big, base });
+  if(base===GROUND && y<=GROUND+2)trace(x,Math.abs(Math.round(x))%2);
+  if(G.mi===2 && y>=GROUND-2)debris(x,GROUND,10,['#e8fdff','#9bcde2']);
   for (let i = 0; i < 2 + big * 2; i++) P({ k: 'smoke', x: x + rnd(-14, 14) * big, y: y - rnd(20, 50) * big, vx: rnd(-0.3, 0.3), vy: rnd(-0.7, -0.3), t: -rnd(10, 22), life: rnd(50, 80), sc: big * rnd(0.8, 1.3) });
   for (let i = 0; i < 6 * big; i++) P({ k: 'debris', x, y: y - 10, vx: rnd(-2.5, 2.5) * big, vy: rnd(-4, -1.5) * big, life: rnd(30, 60), c: Math.random() < 0.5 ? '#3a2f2a' : '#8a7a6a' });
   if (!G.shakeLock) {
@@ -68,7 +83,10 @@ export function updateParts() {
     }
     p.x += p.vx || 0; p.y += p.vy || 0;
     if (p.k === 'debris' || p.k === 'spark' || p.k === 'shell') { p.vy += GRAV * 0.8; if (p.y > GROUND + 2 && p.vy > 0) { p.y = GROUND + 2; p.vy *= -0.35; p.vx *= 0.6; } }
-    if (p.t > p.life) p.dead = true;
+    if (p.t > p.life) {
+      if(p.k==='loose' && p.y>=GROUND-2 && p.key==='plank')trace(p.x,2);
+      p.dead=true;
+    }
   }
   G.parts = G.parts.filter(p => !p.dead);
 }

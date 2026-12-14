@@ -1,10 +1,11 @@
-import { G, W } from './world.js?v=21';
-import { S, IMG, ui } from './assets.js?v=21';
-import { drawTextC } from './font.js?v=21';
-import { IN } from './input.js?v=21';
-import { sfx } from './audio.js?v=21';
+import { G, W } from './world.js?v=22';
+import { S, IMG, ui } from './assets.js?v=22';
+import { drawTextC } from './font.js?v=22';
+import { IN } from './input.js?v=22';
+import { sfx } from './audio.js?v=22';
 
-import {style} from './tactics.js?v=21';
+import {badge,attract} from './presentation.js?v=22';
+import {style} from './tactics.js?v=22';
 const modes=['CAMPAIGN','ARCADE','BOSS RUSH','GALLERY'];
 const names=['MONTMARTRE','LE METRO','LA SEINE','LES TOITS','LA GARE','LES VOUTES','TOUR EIFFEL'];
 const pins=[[270,46],[202,86],[177,149],[285,107],[237,64],[125,129],[70,146]];
@@ -15,7 +16,7 @@ const rides=['TRACTION','SIDECAR','BLINDE','TRAMWAY','CANOT','AVION'];
 const cards=()=>G.album.cards.toString(2).split('1').length-1;
 const unlocked=()=>2+Number(cards()>=2)+Number(cards()>=4);
 const heroes=[0,1], rush=[0,1,2,3,4,5,6];
-let menu=0,index=0,map=false;
+let menu=0,index=0,map=false,idle=0;
 export function selectHero(p){
   const i=heroes[p.id];
   p.ch=crew[i%2]; p.alt=i>=2?crew[i]:null;
@@ -23,6 +24,7 @@ export function selectHero(p){
 }
 export function nextMission(){return G.run===2?rush[rush.indexOf(G.mi)+1]:G.mi+1}
 export function tourInput(){
+  if(IN.some(p=>Object.values(p.hit).some(Boolean)))idle=0;else idle++;
   const h=IN[0].hit,move=Number(h.right)-Number(h.left);
   if(h.down||h.up){menu=(menu+(h.down?1:3))%4;map=false;sfx.bell()}
   if(menu===3){
@@ -37,7 +39,7 @@ export function tourInput(){
     map=true; G.selected=(G.selected+move+G.album.open+1)%(G.album.open+1);sfx.bell();
   }
   for(let i=0;i<2;i++)if(IN[i].hit.bomb && (i || !IN[1].hit.bomb)){
-    heroes[i]=(heroes[i]+1)%unlocked();sfx.coin();
+    map=false;heroes[i]=(heroes[i]+1)%unlocked();sfx.coin();
   }
   G.run=menu;
   return true;
@@ -106,12 +108,19 @@ export function drawTour(t){
     text(names[G.selected],391,134);
     text('RANK '+(G.album.best[G.selected]||'-')+'   '+(G.selected+1)+' / 7',391,150,blue);
   }
+  if(menu || !map){
+    if(!menu && idle>570 && !G.reduced)attract(idle-571);
+    else {
+      badge(crew[heroes[0]],0,'C');
+      badge(crew[heroes[1]],1,'H');
+    }
+  }
   band(0,177,480,93);
   modes.forEach((m,i)=>text(m,[76,196,301,410][i],187,i===menu?gold:'#928d97',i===menu?2:1));
   text(['LEFT / RIGHT   MAP     '+cards()+' OF 7 CARDS     '+(G.album.open+1)+' DISTRICTS OPEN',
     'ONE CREDIT   CHAIN KOS FOR X5    BEST '+G.album.arcade,
     'SEVEN BOSSES   ONE CREDIT    BEST '+G.album.rush][menu],240,209,blue);
-  text('C  '+crew[heroes[0]]+'     H  '+crew[heroes[1]]+'      UP / DOWN  MODE',240,224);
+  text('C / H  CHANGE HERO      UP / DOWN  MODE      M  MUTE',240,224);
   text('ENTER SOLO   2 CO-OP     V / ROLL   '+style().name+'    P PAUSE',240,239,'#fff');
   text('ARROWS   Z FIRE   X JUMP   C THROW       P2 WASD   F G H',240,253,'#cdcbcb');
 }

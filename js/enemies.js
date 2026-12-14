@@ -1,17 +1,17 @@
 // Enemies, hostages and pickups. Soldiers start off guard (eating, napping), die in several cartoon ways;
 // sidecars and trucks bring more of them; the bosses include two rail vehicles, a tank and the steam walker.
-import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=21';
-import { districtBoss,drawPart } from './encounters.js?v=21';
-import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=21';
-import { openRoute, breakPier } from './stage.js?v=21';
-import { civilian, march, windup } from './motion.js?v=21';
-import { S, spr } from './assets.js?v=21';
-import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=21';
-import { sfx, stopMusic, voice } from './audio.js?v=21';
-import { TYPES } from './types.js?v=21';
-import { bullet, blast } from './combat.js?v=21';
-import { playerBox, hitPlayer } from './player.js?v=21';
-import { makeProp } from './props.js?v=21';
+import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=22';
+import { districtBoss,drawPart } from './encounters.js?v=22';
+import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=22';
+import { openRoute, breakPier } from './stage.js?v=22';
+import { civilian, march, windup } from './motion.js?v=22';
+import { S, spr } from './assets.js?v=22';
+import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=22';
+import { sfx, stopMusic, voice } from './audio.js?v=22';
+import { TYPES } from './types.js?v=22';
+import { bullet, blast } from './combat.js?v=22';
+import { playerBox, hitPlayer } from './player.js?v=22';
+import { makeProp } from './props.js?v=22';
 
 // Enemy fire is readable and fair: ground shots fly flat above a crouched head (LANE), so crouching ducks under them and
 // jumping clears them; perched snipers aim down at you; and only a few enemy bullets may be in the air at once.
@@ -41,6 +41,7 @@ function credit(by,n=1){
   by.kills+=n;
   by.streak=G.frame-by.chainAt<120?Math.min(5,by.streak+1):1;
   by.chainAt=G.frame;
+  if(!G.run && by.streak>=3)addScore(by,(by.streak-2)*50);
 }
 function killSoldier(e, dir, how, by) {
   if (e.st === 'gag') scatter(e);
@@ -531,14 +532,17 @@ TYPES.hostage = {
     const gy = propTop(h.x, h.y - 4); if (h.y < gy) { h.vy = (h.vy || 0) + GRAV; h.y = Math.min(gy, h.y + h.vy); } else h.y = gy;
     if(h.y===gy)h.vy=0;
     if (h.st === 'tied') { for (const p of G.players) if (p.active && !p.dead && (!h.route || p.y < h.y + 15) && overlap(playerBox(p), { x0: h.x - 14, x1: h.x + 14, y0: h.y - 40, y1: h.y })) TYPES.hostage.free(h, p); }
-    else if (h.st === 'freed') { if (h.t > 30) { h.st = 'salute'; h.t = 0; } }
-    else if (h.st === 'salute') { if (h.t === 20) G.ents.push({ k: 'item', type: h.drop, x: h.x + 12, y: h.y - 30, vx: Math.max(-2.5, Math.min(3.6, ((h.rescuer?.x ?? h.x) - h.x) / 25 + (h.rescuer?.vx || 0))), vy: -3, t: 0 }); if (h.t > 50) { h.st = 'run'; h.t = 0; } }
+    else if (h.st === 'freed') { if (h.t > (h.job===0?14:30)) { h.st = 'salute'; h.t = 0; } }
+    else if (h.st === 'salute') { if(h.t===15 && h.job===2 && h.rescuer?.veh){
+      const v=h.rescuer.veh;v.hp=Math.min(v.max,v.hp+2);popup(h.x,h.y-63,'REPARATION !');
+    }
+    if (h.t === 20) G.ents.push({ k: 'item', type: h.drop, x: h.x + 12, y: h.y - 30, vx: Math.max(-2.5, Math.min(3.6, ((h.rescuer?.x ?? h.x) - h.x) / 25 + (h.rescuer?.vx || 0))), vy: -3, t: 0 }); if (h.t > 50) { h.st = 'run'; h.t = 0; } }
     else if (h.st === 'run') { h.x -= 2.2; if (h.x < G.cam.x - 40) h.dead = true; }
   },
-  free(h, by) { if (h.st !== 'tied') return; h.st = 'freed'; h.t = 0; h.rescuer = by; if (h.route) openRoute(h.x); G.stats.rescued++; if(by)by.rescues++; sfx.free(); addScore(by, 200, h.x, h.y - 50); popup(h.x, h.y - 62, 'MERCI!', '#9fd8ff'); },
+  free(h, by) { if (h.st !== 'tied') return; h.st = 'freed'; h.t = 0; h.rescuer = by; if (h.route) openRoute(h.x); G.stats.rescued++; if(by)by.rescues++; sfx.free(); addScore(by, 200, h.x, h.y - 50); popup(h.x,h.y-62,h.route?'PAR ICI !':['VITE !','MERCI !','AU GARAGE !','VIVE PARIS !'][h.job??1],'#9fd8ff'); },
   draw(h) {
     if(h.st==='run')return civilian(h.x,h.y,true,h.t*2.2);
-    if(h.st==='salute')return civilian(h.x,h.y,false);
+    if(h.st==='salute')return civilian(h.x,h.y,h.rescuer?.x<h.x);
     const i = { tied: 0, freed: 1, salute: 2 }[h.st];
     spr('hostage',i,h.x,h.y);
   },

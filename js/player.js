@@ -1,17 +1,17 @@
 // The two Resistance fighters: movement, frame-by-frame animation, weapons, Molotovs, baguette, and riding the Traction.
-import { trailer } from './routes.js?v=21';
-import { assistTarget,revive,cool,warm,driveCar,enterSeat,leaveSeat,syncCrew,wantsExit } from './crew.js?v=21';
-import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=21';
-import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=21';
-import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=21';
-import { S, spr } from './assets.js?v=21';
-import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=21';
-import { sfx, voice } from './audio.js?v=21';
-import { IN } from './input.js?v=21';
-import { TYPES } from './types.js?v=21';
-import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=21';
-import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=21';
-import { makeProp } from './props.js?v=21';
+import { trailer } from './routes.js?v=22';
+import { assistTarget,revive,cool,warm,driveCar,enterSeat,leaveSeat,syncCrew,wantsExit } from './crew.js?v=22';
+import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=22';
+import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=22';
+import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=22';
+import { S, spr } from './assets.js?v=22';
+import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=22';
+import { sfx, voice } from './audio.js?v=22';
+import { IN } from './input.js?v=22';
+import { TYPES } from './types.js?v=22';
+import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=22';
+import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=22';
+import { makeProp } from './props.js?v=22';
 
 const BAKED = new Set(['shoot0', 'shoot1', 'up1', 'crouch1', 'jumpdown']); // frames with the muzzle flash painted in
 // the weapon in hand: <hero>_<weapon> sheets hold every gun-holding pose; idle breaths use the base pose, and
@@ -167,6 +167,7 @@ export function updatePlayer(pl) {
     sfx.jump(); dust(pl.x, pl.y, 3);
   }
   pl.vy += GRAV; if (!k.jump && pl.vy < -2.5) pl.vy += 0.25;
+  const impactSpeed=pl.vy;
   const prevY = pl.y; pl.x += pl.vx; pl.y += pl.vy;
   clampX(pl);
   const was = pl.ground; pl.ground = false;
@@ -186,7 +187,11 @@ export function updatePlayer(pl) {
       }
     }
   }
-  if (pl.ground && !was) { pl.land = 5; dust(pl.x, pl.y, 4); sfx.land(); }
+  if(pl.ground && !was){
+    const fall=impactSpeed;
+    pl.land=fall>4?7:fall<1.1?3:5;
+    dust(pl.x,pl.y,fall>4?7:3);sfx.land();
+  }
   if (pl.land > 0) pl.land--;
   if (pl.jumpBuffer) pl.jumpBuffer--;
   if (pl.ground) pl.grace = 0;

@@ -1,12 +1,12 @@
 // Bullets, thrown and fired projectiles, fire on the ground, and area blasts.
-import { partHit } from './encounters.js?v=21';
-import { G, GROUND, GRAV, W, rnd, overlap, propTop } from './world.js?v=21';
-import { S, spr } from './assets.js?v=21';
-import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=21';
-import { sfx } from './audio.js?v=21';
-import { hurtProp, propBox } from './props.js?v=21';
-import { TYPES } from './types.js?v=21';
-import { hitPlayer, playerBox } from './player.js?v=21';
+import { partHit } from './encounters.js?v=22';
+import { G, GROUND, GRAV, W, rnd, overlap, propTop, popup, addScore } from './world.js?v=22';
+import { S, spr } from './assets.js?v=22';
+import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=22';
+import { sfx } from './audio.js?v=22';
+import { hurtProp, propBox } from './props.js?v=22';
+import { TYPES } from './types.js?v=22';
+import { hitPlayer, playerBox } from './player.js?v=22';
 
 export const isFoe = e => !e.dead && TYPES[e.k]?.enemy && !e.dying && !(e.delay > 0) && !e.passive;
 export const boxOf = e => TYPES[e.k].box(e);
@@ -70,7 +70,21 @@ export function updateBullets() {
         else {sparks(b.x,b.y,5,'#daf6ff');sfx.clank()} break; }
       if (!b.dead && b.y > GROUND) { b.dead = true; dust(b.x,GROUND,3);impact(b.x, GROUND); }
     } else {
-      for (const pl of G.players) if (pl.active && !pl.dead && overlap(bb, playerBox(pl))) { b.dead = true; hitPlayer(pl, b.src || 'bullet'); break; }
+      for(const pl of G.players){
+        if(!pl.active || pl.dead || pl.out)continue;
+        const box=playerBox(pl);
+        if(overlap(bb,box)){b.dead=true;hitPlayer(pl,b.src||'bullet');break}
+        // Award a graze on the trailing edge, after the whole shot has
+        // cleared the silhouette. No points for a round still approaching.
+        if(!b.vx || pl.inv || pl.veh || pl.roll || G.state!=='play')continue;
+        const edge=b.vx>0?bb.x0-box.x1:box.x0-bb.x1;
+        const gap=Math.max(box.y0-bb.y1,bb.y0-box.y1);
+        if(edge>=0 && edge<Math.abs(b.vx) && gap>=0 && gap<=6 &&
+          !(b.grazed & (1<<pl.id)) && G.frame>=(pl.grazeAt||0)){
+          pl.grazeAt=G.frame+42;b.grazed=(b.grazed||0)|(1<<pl.id);
+          addScore(pl,50);popup(pl.x,pl.y-66,'OUF ! +50','#92daff');
+        }
+      }
       if (b.y > GROUND) b.dead = true;
     }
   }

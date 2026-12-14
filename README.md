@@ -1,4 +1,4 @@
-# Libération — Paris 1944
+# Libération 2.0 — Paris 1944
 
 Lucien and Josette fight across Paris in August 1944 in seven original run-and-gun missions. Start in Montmartre, cross the Métro and the Seine, jump across the rooftops of Belleville, ride a train through the rail yard and explore the underground vaults. Two lifts lead to the last stand high above Paris. The campaign uses Nano Banana 3 pixel art.
 
@@ -16,10 +16,12 @@ Lucien and Josette fight across Paris in August 1944 in seven original run-and-g
 
 ## Modes and vehicles
 
-Press V, LT or the touch Roll button at the title to cycle Story, Resistance and Veteran. Story gives you more breathing room. In Resistance, lookouts coordinate with guards coming through the entrance below. Veteran adds a second reinforcement, more frequent evasions and tighter volleys. Fire low at a ducking guard, destroy their cover or take the roof. Taking out an officer can make nearby troops surrender.
+Resistance is the default. Press V, LT or the touch Roll button at the title to cycle Story, Resistance and Veteran. Story gives you more breathing room. In Resistance, lookouts coordinate with guards coming through the entrance below. Veteran adds a second reinforcement, more frequent evasions and tighter volleys. Fire low at a ducking guard, destroy their cover or take the roof. Taking out an officer can make nearby troops surrender.
 
 Use Up and Down at the title to select Campaign, Arcade, Boss Rush or Gallery. Enter starts solo and 2 starts local co-op. Left and Right open the illustrated campaign map or browse the gallery. Press Fire to return from the gallery.
 
+- The title cycles through the districts when idle. Choose a fighter by portrait, then press Fire to skip a mission briefing. The ending credits loop until Fire returns you to the menu.
+- In Campaign, a near miss earns 50 points. Score three consecutive infantry knockouts less than two seconds apart to start earning chain bonuses.
 - Campaign allows continues and mission select. Local co-op tracks each player's rescues and knockouts. Saving everyone and finding the card change the crowd and the ending.
 - Arcade starts from Montmartre on one credit. Consecutive infantry knockouts less than two seconds apart build a multiplier up to five.
 - Boss Rush is a single credit against the sweeper, armoured railcar, tank, dirigible, locomotive, flood pump and steam walker. Each fight starts with fresh supplies. The two challenge modes keep separate team records.
@@ -32,7 +34,7 @@ Hold Down alongside an occupied vehicle to join as gunner. The driver steers, ju
 
 - In the Traction, hold Roll at speed, tap the opposite direction, then return to the original direction and release Roll for a burst of speed.
 - On the sidecar, hold Roll at speed for a wheelie and jump at full lift to reach higher ground.
-- The half-track fires from the roof and heats up quickly. The tram pulls a carriage with a walkable roof.
+- The half-track fires from the roof and heats up quickly. Hold Aim Lock to brake and point the turret left or right without turning the hull. The tram pulls a carriage with a walkable roof.
 - The launch and plane face rivals on the water and in the air. A disabled plane glides down before ejecting the crew.
 - In the Métro, drop through the open train roof to reach the passenger compartment.
 
@@ -128,7 +130,21 @@ node tools/check-grounding.mjs
 node tools/standalone.cjs /tmp/Liberation.html
 ```
 
-The motion check runs without a browser on Node 22+. It covers the four characters, stride, crouching, jumps with and without fire, ledge grace, queued landings, sentry reactions, moving roofs, the pier transitions, all seven shortcut crossings, postcard collection, co-op rewards, save migration and ranking. Run `npm run review` to capture 28 deterministic gameplay segments, including all seven entrances and finales. Open `review/index.html` for frame stepping, full speed and quarter speed. The recorder uses Chrome on macOS or `CHROME_PATH` on other systems. You can also install the bundled browser version with `npx playwright-core install chromium`.
+The motion check runs without a browser on Node 22+. It covers the four characters, stride, crouching, jumps with and without fire, ledge grace, queued landings, sentry reactions, moving roofs, the pier transitions, all seven shortcut crossings, postcard collection, co-op rewards, save migration and ranking. Run `npm run review` to capture 43 deterministic gameplay segments, including all seven entrances and finales. Open `review/index.html` for frame stepping, full speed and quarter speed. The recorder uses Chrome on macOS or `CHROME_PATH` on other systems. You can also install the bundled browser version with `npx playwright-core install chromium`.
+
+### Release checks
+
+Run these checks from the repository root with Node 22 or later, npm dependencies and Chrome installed.
+
+```sh
+npm test
+npm run review
+npm run campaign
+SEEDS=1944,2026,43 npm run balance
+npm run offline -- ../Liberation-2.html
+```
+
+The campaign check plays all seven districts from the start in solo and co-op without continues. The balance check starts each district separately and compares holding Right and Fire, boarding vehicles while holding those inputs, and two active strategies. Set `DIFFICULTY=0` for Story or `DIFFICULTY=2` for Veteran. The browser captures use staged encounters to isolate placement and motion. Inspect them alongside the campaign stills in the workflow artifact. With FFmpeg installed, export the silent montage using `node tools/review-video.mjs review/watch.mp4`. Append `--slow` for quarter speed. Set `FFMPEG` to the executable path if necessary.
 
 ### Redrawing the motion and scenery sheets
 

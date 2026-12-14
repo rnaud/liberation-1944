@@ -1,6 +1,6 @@
-import {G,GROUND,popup,addScore} from './world.js?v=21';
-import {sfx} from './audio.js?v=21';
-import {resetActions} from './actions.js?v=21';
+import {G,GROUND,popup,addScore} from './world.js?v=22';
+import {sfx,voice} from './audio.js?v=22';
+import {resetActions} from './actions.js?v=22';
 
 export function assistTarget(p){
   if(!p || p.dead || p.out || p.veh || p.roll || !p.ground || G.state!=='play')return;
@@ -10,7 +10,7 @@ export function assistTarget(p){
 export function revive(p,q){
   Object.assign(q,{dead:0,inv:120,ground:true,vx:0,vy:0,land:5,face:p.face});
   p.inv=Math.max(p.inv,30);
-  sfx.coin();popup(q.x,q.y-75,'DEBOUT !','#9fe29a');
+  voice('revive');sfx.coin();popup(q.x,q.y-75,'DEBOUT !','#9fe29a');
   addScore(p,200);
 }
 export function syncCrew(v){

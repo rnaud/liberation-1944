@@ -1,23 +1,25 @@
 // LIBÉRATION — Paris, août 1944. An original run-and-gun: two Resistance fighters, seven missions, Montmartre to the Eiffel Tower.
-import { resetActions } from './actions.js?v=21';
-import { G, W, H, GROUND, propTop, addScore } from './world.js?v=21';
-import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=21';
-import { loadAll, spr } from './assets.js?v=21';
-import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=21';
-import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=21';
-import { TYPES } from './types.js?v=21';
-import { updateParts, drawParts, shadow } from './fx.js?v=21';
-import { updateProps, drawProps } from './props.js?v=21';
-import { updatePending, updateBullets, drawBullets } from './combat.js?v=21';
-import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=21';
-import { drawMachinery } from './enemies.js?v=21';
-import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=21';
-import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=21';
-import { drawTextC } from './font.js?v=21';
-import { holdSummit, drawWater } from './events.js?v=21';
-import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=21';
-import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=21';
-import { Dual, initGL, present, lightCount } from './lighting.js?v=21';
+import { verticalFrame } from './framing.js?v=22';
+import { briefing,credits } from './presentation.js?v=22';
+import { resetActions } from './actions.js?v=22';
+import { G, W, H, GROUND, propTop, addScore } from './world.js?v=22';
+import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=22';
+import { loadAll, spr } from './assets.js?v=22';
+import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=22';
+import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=22';
+import { TYPES } from './types.js?v=22';
+import { updateParts, drawParts, drawMarks, shadow } from './fx.js?v=22';
+import { updateProps, drawProps } from './props.js?v=22';
+import { updatePending, updateBullets, drawBullets } from './combat.js?v=22';
+import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=22';
+import { drawMachinery } from './enemies.js?v=22';
+import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=22';
+import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=22';
+import { drawTextC } from './font.js?v=22';
+import { holdSummit, drawWater } from './events.js?v=22';
+import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=22';
+import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=22';
+import { Dual, initGL, present, lightCount } from './lighting.js?v=22';
 
 // the world is drawn into albedo + normal canvases and lit in WebGL; HUD and screens go to an unlit ui canvas.
 // ?light=0 (or no WebGL) draws straight to the page canvas as before.
@@ -36,7 +38,7 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-const SHEETS = ['setpieces','reactions','outposts','actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
+const SHEETS = ['traces','faces','setpieces','reactions','outposts','actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
   'enemy_b', 'officer', 'hostage', 'tank', 'items', 'props', 'enemy_run', 'decks', 'pedestrians', 'bursts', 'smoke', 'dust', 'impact', 'muzzle'];
 const IMAGES = ['station', 'shaft', 'notes', 'plan', 'summit', 'room0', 'room1', 'room2', 'room3', 'room4', 'room5', 'room6', 'roofs', 'yard', 'vault', 'tour', 'cellar', 'bg_far', 'bg_street', 'seine', 'wharf', 'ground2', 'metro_bg', 'metro_ground', 'title'];
 
@@ -51,21 +53,23 @@ const T = { clear: 0, tally: 0, over: 0, cont: 0, win: 0 };
 
 function saveHi() { saveAlbum(); }
 
-function startGame(two) {
+function startGame(two,showBrief=false) {
   initAudio(); mode = 'game'; setP2(two);
   G.players = [newPlayer(0, 60)]; if (two) G.players.push(newPlayer(1, 90));
   G.stats = { rescued: 0, kills: 0 };
   G.players.forEach(selectHero);
   startMission(G.run ? 0 : G.selected);
-  voice(two ? 'josette' : 'lucien');
+  if(showBrief && G.run!==2)G.brief=195;
+  const lead=G.players[two?1:0];
+  voice(lead.alt||lead.ch);
 }
 function startMission(i) {
   Object.assign(G, { ents: [], bullets: [], parts: [], popups: [], pendingBlasts: [], cam: { x: 0, y: 0 }, boss: null, lockX: null, state: 'play', flash: 0, quake: 0, hitstop: 0 });
-  discardPresses(); G.lastVolley = -99; G.shakeLock = 0;
+  G.brief=0;discardPresses(); G.lastVolley = -99; G.shakeLock = 0;
   buildMission(i); prepareStage();
   const m = MISSIONS[i];
   G.banner = { text: m.name, sub: m.sub, t: 0 }; G.mstart = { ...G.stats };
-  for (const p of G.players) Object.assign(p, { finishX:null, liftPrize:false, wading:false, kills:0, rescues:0, streak:0, vault:0, dodge:0, x: 60 + p.id * 34, y: -30 - p.id * 20, vx: 0, vy: 0, ground: false, veh: null, dead: 0, inv: 120, winT: 0, moving: false, crouch: false, grace: 0, land: 0, brake: 0, turn: 0, exitT: 0, exitHeld:false, spawnFall:false, jumpBuffer:0, downShot: 0, meleeT: 0, throwT: 0, shootT: 0, fireCd: 0 });
+  for (const p of G.players) Object.assign(p, { finishX:null, liftPrize:false, wading:false, kills:0, rescues:0, streak:0, grazeAt:0, vault:0, dodge:0, x: 60 + p.id * 34, y: -30 - p.id * 20, vx: 0, vy: 0, ground: false, veh: null, dead: 0, inv: 120, winT: 0, moving: false, crouch: false, grace: 0, land: 0, brake: 0, turn: 0, exitT: 0, exitHeld:false, spawnFall:false, jumpBuffer:0, downShot: 0, meleeT: 0, throwT: 0, shootT: 0, fireCd: 0 });
   G.players.forEach(resetActions);
   if(G.run===2)setupRush();
   music(['m1', 'm2', 'm3'][m.sound ?? i]); setRoom(!!m.dark); G.missionT = 0;
@@ -81,7 +85,7 @@ G.onBossDown = () => {
 function joinP2() {
   setP2(true);
   const p = newPlayer(1, G.cam.x + 70); G.players.push(selectHero(p));
-  G.banner = { text: (p.alt||p.ch)+' REJOINT!', t: 0, small: true }; voice('josette');
+  G.banner = { text: (p.alt||p.ch)+' REJOINT!', t: 0, small: true }; voice(p.alt||p.ch);
 }
 
 function updateCamera() {
@@ -100,8 +104,13 @@ function update() {
   if (mode === 'title') {
     titleT++; music('title');
     if(!tourInput())return;
-    if (titleT > 20 && IN[1].hit.start) startGame(true);
-    else if (titleT > 20 && (IN[0].hit.start || IN[0].hit.fire || IN[0].hit.jump)) startGame(false);
+    if (titleT > 20 && IN[1].hit.start) startGame(true,true);
+    else if (titleT > 20 && (IN[0].hit.start || IN[0].hit.fire || IN[0].hit.jump)) startGame(false,true);
+    return;
+  }
+  if(G.brief){
+    if(!G.players[1] && IN[1].hit.start)joinP2();
+    if(--G.brief===0 || IN.some(p=>p.hit.start||p.hit.jump||p.hit.fire))G.brief=0;
     return;
   }
   if (sys.pause) { sys.pause = false; if (G.state === 'play') paused = !paused; }
@@ -134,7 +143,7 @@ function update() {
     return;
   }
   if (G.state === 'clear') { if (++T.clear > 112 || (T.clear > 24 && anyFire)) { G.state = 'tally'; T.tally = 0; const st = G.mstart; const bonus = (G.stats.rescued - st.rescued) * 500 + (G.stats.kills - st.kills) * 50; for (const p of G.players) if (!p.out) addScore(p, bonus); saveHi(); } }
-  if (G.state === 'tally') { T.tally++; if (anyFire || (G.run && T.tally>155)) { if (T.tally > 100) startMission(nextMission()); else T.tally = 145; } return; }
+  if (G.state === 'tally') { T.tally++; if (anyFire || (G.run && T.tally>155)) { if (T.tally > 100) {startMission(nextMission());if(G.run!==2)G.brief=195} else T.tally = 145; } return; }
   if (G.state === 'win') { T.win++; if (T.win > 300 && anyFire) { mode = 'title'; titleT = 0; stopMusic(); } }
 
   updateCamera();
@@ -156,7 +165,7 @@ function update() {
   updatePending(); updateProps(); updateBullets(); updateParts();
   for (const p of G.popups) p.t++; G.popups = G.popups.filter(p => p.t < 50);
   if (G.quake > 0) G.quake--;
-  G.cam.y = !G.reduced && G.quake > 0 ? ((G.quake >> 1) % 2 ? 2 : -1) : 0; // fixed vertical jolt, no random shake
+  verticalFrame();
 }
 
 function drawShadows() {
@@ -179,6 +188,11 @@ const behindTruck = e => e.behind && !e.behind.dead && !e.dying && e.x > e.behin
 const isBack = e => { const t = TYPES[e.k]; return t?.back || t?.behindProps || t?.boss || e.k === 'truck'; };
 function render() {
   if (lit) { nctx.setTransform(1, 0, 0, 1, 0, 0); nctx.globalAlpha = 1; nctx.fillStyle = '#8080ff'; nctx.fillRect(0, 0, W, H); ui.clearRect(0, 0, W, H); }
+  if(mode==='game' && G.brief){
+    G.ctx=ui;briefing();G.ctx=world;
+    if(lit)present(actx.canvas,nctx.canvas,ui.canvas,'unlit');
+    return;
+  }
   if (mode === 'title') { G.ctx = ui; drawTitle(titleT); drawTour(titleT); G.ctx = world; if (lit) present(actx.canvas, nctx.canvas, ui.canvas, 'unlit'); return; }
   G.ctx = world;
   if (G.stage.room) {
@@ -188,7 +202,7 @@ function render() {
   }
   drawBackground(); drawStage(); drawDoor();
   drawProps(true);
-  drawParts(false);
+  drawMarks();drawParts(false);
 
   for (const e of G.ents) if (behindTruck(e)) TYPES[e.k].draw(e);
   for (const e of G.ents) if (isBack(e)) TYPES[e.k].draw(e);
@@ -207,7 +221,7 @@ function render() {
   drawHUD(T.clear); doorLabel(ui);
   if (G.state === 'tally') drawTally(T.tally, G.mission, MISSIONS[nextMission()]?.name);
   if (G.state === 'over') drawOver(T.over, T.cont);
-  if (G.state === 'win') drawEnding(T.win);
+  if (G.state === 'win') {drawEnding(T.win);credits(T.win)}
   if (paused) {
     ctx.fillStyle='rgba(15,12,26,.88)';ctx.fillRect(50,54,380,168);
     drawTextC(ctx,'PAUSE',W/2,66,'#ffe27a',2);
