@@ -1,11 +1,11 @@
 // Per-player input: keyboard (shared), gamepads 0/1, and on-screen touch controls for player 1.
-import { G, GROUND } from './world.js?v=17';
-import { initAudio } from './audio.js?v=17';
+import { G, GROUND } from './world.js?v=18';
+import { initAudio } from './audio.js?v=18';
 const raw = new Set(), pressed = new Set(), touchPress = new Set();
-const momentary = new Set(['fire', 'bomb', 'jump', 'exit', 'start']);
-const ACTIONS = ['left', 'right', 'up', 'down', 'fire', 'jump', 'bomb', 'exit', 'start'];
-const K1 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyE: 'exit', KeyZ: 'fire', KeyJ: 'fire', KeyX: 'jump', KeyK: 'jump', Space: 'jump', KeyC: 'bomb', KeyL: 'bomb', Enter: 'start', Digit1: 'start' };
-const K2 = { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', KeyR: 'exit', KeyF: 'fire', KeyG: 'jump', KeyH: 'bomb', Digit2: 'start' };
+const momentary = new Set(['fire', 'bomb', 'jump', 'exit', 'roll', 'start']);
+const ACTIONS = ['left', 'right', 'up', 'down', 'fire', 'jump', 'bomb', 'exit', 'roll', 'lock', 'start'];
+const K1 = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', KeyE: 'exit', ShiftLeft: 'lock', KeyV: 'roll', KeyZ: 'fire', KeyJ: 'fire', KeyX: 'jump', KeyK: 'jump', Space: 'jump', KeyC: 'bomb', KeyL: 'bomb', Enter: 'start', Digit1: 'start' };
+const K2 = { KeyA: 'left', KeyD: 'right', KeyW: 'up', KeyS: 'down', KeyR: 'exit', KeyQ: 'lock', KeyT: 'roll', KeyF: 'fire', KeyG: 'jump', KeyH: 'bomb', Digit2: 'start' };
 export const sys = { pause: false, mute: false };
 export const touch = {};
 export let p2Joined = false; export const setP2 = v => { p2Joined = v; };
@@ -49,7 +49,7 @@ export function poll() {
     if (p) {
       const b = j => p.buttons[j]?.pressed, ax = p.axes[0] || 0, ay = p.axes[1] || 0;
       s.left ||= ax < -0.4 || b(14); s.right ||= ax > 0.4 || b(15); s.up ||= ay < -0.5 || b(12); s.down ||= ay > 0.5 || b(13);
-      s.fire ||= b(2) || b(1); s.jump ||= b(0); s.exit ||= b(4); s.bomb ||= b(3) || b(5); s.start ||= b(9);
+      s.fire ||= b(2) || b(1); s.jump ||= b(0); s.exit ||= b(4); s.roll ||= b(6); s.lock ||= b(7); s.bomb ||= b(3) || b(5); s.start ||= b(9);
       if (Object.values(s).some(Boolean)) initAudio();
     }
     if (i === 0) for (const a of ACTIONS) s[a] ||= !!touch[a];
@@ -90,7 +90,15 @@ export function setupTouch() {
     const off = e => { ids.delete(e.pointerId); upd(); };
     el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('lostpointercapture', off);
   };
-  for (const b of root.querySelectorAll('[data-act]')) { const a = b.dataset.act; bind(b, on => { if (on && !touch[a]) touchPress.add(a); touch[a] = on; b.classList.toggle('on', on); }); }
+  const lockButton=root.querySelector('[data-act=lock]');
+  // Touch can toggle aim lock, leaving both thumbs free.
+  lockButton.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    touch.lock=!touch.lock;
+    lockButton.classList.toggle('on',touch.lock);
+  });
+  addEventListener('blur',()=>lockButton.classList.remove('on'));
+  for (const b of root.querySelectorAll('[data-act]:not([data-act=lock])')) { const a = b.dataset.act; bind(b, on => { if (on && !touch[a]) touchPress.add(a); touch[a] = on; b.classList.toggle('on', on); }); }
   // d-pad: direction from pointer position within the pad
   const pad = root.querySelector('.dpad'); const act = new Map();
   const apply = () => {

@@ -1,10 +1,11 @@
 // HUD, banners, title, tally, game over and the ending.
-import { G, W, H } from './world.js?v=17';
-import { S, IMG, ui } from './assets.js?v=17';
-import { drawText, drawTextC, textWidth } from './font.js?v=17';
-import { WEAPONS } from './player.js?v=17';
-import { TYPES } from './types.js?v=17';
-import { p2Joined, contextAction } from './input.js?v=17';
+import { G, W, H } from './world.js?v=18';
+import { S, IMG, ui } from './assets.js?v=18';
+import { drawText, drawTextC, textWidth } from './font.js?v=18';
+import { nearbyGrenade } from './actions.js?v=18';
+import { WEAPONS } from './player.js?v=18';
+import { TYPES } from './types.js?v=18';
+import { p2Joined, contextAction } from './input.js?v=18';
 
 const ctx = () => G.ctx;
 function panel(x, y, w, h) { const c = ctx(); c.fillStyle = 'rgba(20,14,24,0.72)'; c.fillRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); }
@@ -35,7 +36,12 @@ function playerPanel(pl, right) {
   for (let i = 0; i < Math.min(6, Math.max(0, pl.lives)); i++) head(pl.ch==='josette'?1:0, tx + i * 12, 30);
   if (pl.lives > 6) drawText(c, 'x' + pl.lives, tx + 74, 33, '#fff');
   const action=contextAction(pl);
-  if(action) drawText(c,action+'  DOWN+JUMP',tx,43,'#ffe27a',1,'#150f1c');
+  const prompt=nearbyGrenade(pl)?'THROW BACK !':action?action+'  DOWN+JUMP':pl.locked?'AIM LOCK':'';
+  if(G.state==='play' && prompt) drawText(c,prompt,tx,43,'#ffe27a',1,'#150f1c');
+  if(pl.recover && G.state==='play'){
+    c.fillStyle='#150f1c';c.fillRect(px,36,26,3);
+    c.fillStyle='#aadeff';c.fillRect(px+1,37,Math.floor(24*(1-pl.recover/46)),1);
+  }
   if (pl.veh) { const v = pl.veh, bw = 40; c.fillStyle = '#1a1020'; c.fillRect(tx + 50, 32, bw + 2, 5); c.fillStyle = '#4ac05a'; c.fillRect(tx + 51, 33, Math.round(bw * v.hp / v.max), 3); }
   if (pl.out && G.state === 'play') drawText(c, 'OUT', tx, 31, '#ff5030');
 }

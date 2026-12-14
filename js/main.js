@@ -1,22 +1,23 @@
 // LIBÉRATION — Paris, août 1944. An original run-and-gun: two Resistance fighters, seven missions, Montmartre to the Eiffel Tower.
-import { G, W, H, GROUND, propTop, addScore } from './world.js?v=17';
-import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=17';
-import { loadAll, spr } from './assets.js?v=17';
-import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=17';
-import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=17';
-import { TYPES } from './types.js?v=17';
-import { updateParts, drawParts, shadow } from './fx.js?v=17';
-import { updateProps, drawProps } from './props.js?v=17';
-import { updatePending, updateBullets, drawBullets } from './combat.js?v=17';
-import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=17';
-import { drawMachinery } from './enemies.js?v=17';
-import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=17';
-import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=17';
-import { drawTextC } from './font.js?v=17';
-import { holdSummit, drawWater } from './events.js?v=17';
-import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=17';
-import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=17';
-import { Dual, initGL, present, lightCount } from './lighting.js?v=17';
+import { resetActions } from './actions.js?v=18';
+import { G, W, H, GROUND, propTop, addScore } from './world.js?v=18';
+import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=18';
+import { loadAll, spr } from './assets.js?v=18';
+import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=18';
+import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=18';
+import { TYPES } from './types.js?v=18';
+import { updateParts, drawParts, shadow } from './fx.js?v=18';
+import { updateProps, drawProps } from './props.js?v=18';
+import { updatePending, updateBullets, drawBullets } from './combat.js?v=18';
+import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=18';
+import { drawMachinery } from './enemies.js?v=18';
+import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=18';
+import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=18';
+import { drawTextC } from './font.js?v=18';
+import { holdSummit, drawWater } from './events.js?v=18';
+import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=18';
+import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=18';
+import { Dual, initGL, present, lightCount } from './lighting.js?v=18';
 
 // the world is drawn into albedo + normal canvases and lit in WebGL; HUD and screens go to an unlit ui canvas.
 // ?light=0 (or no WebGL) draws straight to the page canvas as before.
@@ -35,7 +36,7 @@ function fit() {
 }
 addEventListener('resize', fit); fit();
 
-const SHEETS = ['stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
+const SHEETS = ['actions', 'stride', 'pageant', 'encore', 'cast', 'city', 'street', 'motion', 'lucien', 'josette', 'lucien_heavy', 'lucien_shotgun', 'lucien_rocket', 'josette_heavy', 'josette_shotgun', 'josette_rocket', 'soldier', 'sidecar', 'truck', 'traction', 'traction_empty', 'draisine', 'destr', 'items2', 'fire', 'portraits',
   'enemy_b', 'officer', 'hostage', 'tank', 'items', 'props', 'enemy_run', 'decks', 'pedestrians', 'bursts', 'smoke', 'dust', 'impact', 'muzzle'];
 const IMAGES = ['station', 'shaft', 'notes', 'plan', 'summit', 'room0', 'room1', 'room2', 'room3', 'room4', 'room5', 'room6', 'roofs', 'yard', 'vault', 'tour', 'cellar', 'bg_far', 'bg_street', 'seine', 'wharf', 'ground2', 'metro_bg', 'metro_ground', 'title'];
 
@@ -65,6 +66,7 @@ function startMission(i) {
   const m = MISSIONS[i];
   G.banner = { text: m.name, sub: m.sub, t: 0 }; G.mstart = { ...G.stats };
   for (const p of G.players) Object.assign(p, { finishX:null, liftPrize:false, wading:false, kills:0, rescues:0, streak:0, vault:0, dodge:0, x: 60 + p.id * 34, y: -30 - p.id * 20, vx: 0, vy: 0, ground: false, veh: null, dead: 0, inv: 120, winT: 0, moving: false, crouch: false, grace: 0, land: 0, brake: 0, turn: 0, exitT: 0, exitHeld:false, spawnFall:false, jumpBuffer:0, downShot: 0, meleeT: 0, throwT: 0, shootT: 0, fireCd: 0 });
+  G.players.forEach(resetActions);
   if(G.run===2)setupRush();
   music(['m1', 'm2', 'm3'][m.sound ?? i]); setRoom(!!m.dark); G.missionT = 0;
 }
@@ -110,7 +112,7 @@ function update() {
   const slow = G.state==='play' && !G.reduced && G.boss?.dying>0 && G.boss.dying<32 && (G.slowTick=!G.slowTick);
   if (G.hitstop > 0 || slow) {
     for (const p of G.players) if (!p.dead && !p.out)
-      for (const a of ['jump', 'bomb', 'fire', 'exit']) if (IN[p.id].hit[a]) frozenPresses[p.id][a] = true;
+      for (const a of ['jump', 'bomb', 'fire', 'exit', 'roll']) if (IN[p.id].hit[a]) frozenPresses[p.id][a] = true;
     if(G.hitstop)G.hitstop--; return;
   }
   for (let i = 0; i < 2; i++) { Object.assign(IN[i].hit, frozenPresses[i]); frozenPresses[i] = {}; }
@@ -205,7 +207,17 @@ function render() {
   if (G.state === 'tally') drawTally(T.tally, G.mission, MISSIONS[nextMission()]?.name);
   if (G.state === 'over') drawOver(T.over, T.cont);
   if (G.state === 'win') drawEnding(T.win);
-  if (paused) drawTextC(ctx, 'PAUSE', W / 2, 120, '#fff', 3);
+  if (paused) {
+    ctx.fillStyle='rgba(15,12,26,.88)';ctx.fillRect(50,54,380,168);
+    drawTextC(ctx,'PAUSE',W/2,66,'#ffe27a',2);
+    const lines=['1P   ARROWS   Z FIRE   X JUMP   C THROW   E EXIT',
+      '2P   WASD     F FIRE   G JUMP   H THROW   R EXIT',
+      'ROLL   V / T / LT       AIM LOCK   LEFT SHIFT / Q / RT',
+      'UP + SIDE TO CLIMB OR AIM      DOWN + JUMP TO DROP',
+      'THROW NEAR A GRENADE TO RETURN IT',
+      'P TO RESUME'];
+    lines.forEach((s,i)=>drawTextC(ctx,s,W/2,95+i*20,i===5?'#ffe27a':'#fff'));
+  }
   G.ctx = world;
   if (lit) present(actx.canvas, nctx.canvas, ui.canvas, window.__lib.scene || G.mission.light || 'day');
 }

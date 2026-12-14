@@ -13,6 +13,32 @@ await inGame(async page=>{
   await page.keyboard.press('Enter');
   await page.evaluate(()=>tick(35));
   assert.equal(await page.evaluate(()=>__lib.mode),'game');
+  await page.evaluate(()=>{__lib.start(true); tick(70); __lib.G.hitstop=2});
+  for(const key of ['v','t'])await page.keyboard.press(key);
+  assert.deepEqual(await page.evaluate(()=>{tick(3);return __lib.players.map(p=>p.roll)}),[22,22]);
+  await page.evaluate(()=>tick(48));
+  for(const key of ['ArrowUp','ArrowRight','w','d'])await page.keyboard.down(key);
+  await page.evaluate(()=>tick());
+  for(const key of ['ArrowUp','ArrowRight','w','d'])await page.keyboard.up(key);
+  for(const key of ['ShiftLeft','ArrowLeft','q','a'])await page.keyboard.down(key);
+  assert(await page.evaluate(()=>{tick();return __lib.players.every(p=>p.aimY===-1 && p.face===1 && p.vx<0)}));
+  for(const key of ['ShiftLeft','ArrowLeft','q','a'])await page.keyboard.up(key);
+  await page.evaluate(()=>{
+    tick();
+    const pads=Array.from({length:2},()=>({axes:[0,0],buttons:[,,,,,,{pressed:true}]}));
+    Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>pads});
+    tick();
+    delete navigator.getGamepads;
+  });
+  assert(await page.evaluate(()=>__lib.players.every(p=>p.roll===22)));
+  await page.evaluate(()=>{tick(46);dispatchEvent(new Event('touchstart'))});
+  for(const action of ['lock','roll']){
+    const button=page.locator('[data-act='+action+']');
+    await button.click({timeout:3000});
+    assert(await page.evaluate(a=>{tick();const p=__lib.players[0];return a==='roll'?!!p.roll:p.locked},action));
+    if(action==='lock')await button.click();
+  }
+  console.log('Two-player keyboard, hit-stop, controller and touch mappings passed.');
   for(let mi=0;mi<7;mi++){
     for (const section of ['start','street','door','finish']) {
       const {frames,label}=await page.evaluate(async ({mi,section})=>{
@@ -34,6 +60,7 @@ await inGame(async page=>{
           k.right=section!=='door' || (id===0 && G.players[0].x<doorX()-19);
           if(section==='door' && id===1)k.left=G.players[1].x>doorX()-94;
           if(section==='door')return;
+          k.roll=section==='start' && t===0 && !id;
           k.fire=true;
           k.jump=t>16+15*id && t<45+15*id;
           k.up=t>=56 && t<72;
@@ -54,9 +81,9 @@ await inGame(async page=>{
         }
         const data=ctx.getImageData(0,0,world.W,world.H).data;
         if(!data.some((v,i)=>i%4!==3&&v>100))throw Error('Black frame');
-        return {frames:strip.toDataURL().split(',')[1],label:G.mission.sub+' / '+section};
+        return {frames:strip.toDataURL('image/webp',.94).split(',')[1],label:G.mission.sub+' / '+section};
       },{mi,section});
-      const src=(mi+1)+'-'+section+'.png';
+      const src=(mi+1)+'-'+section+'.webp';
       writeFileSync(dir+'/'+src,Buffer.from(frames,'base64'));
       clips.push({label,src});
     }

@@ -1,8 +1,8 @@
 // Decorative actors live in world space. They never consume combat spawns.
-import { G, GROUND, W, moveLedge, nearestPlayer, onScreen, rnd } from './world.js?v=17';
-import { spr } from './assets.js?v=17';
-import { debris, dust, loose, smoke, sparks } from './fx.js?v=17';
-import { sfx } from './audio.js?v=17';
+import { G, GROUND, W, moveLedge, nearestPlayer, onScreen, rnd } from './world.js?v=18';
+import { spr } from './assets.js?v=18';
+import { debris, dust, loose, smoke, sparks } from './fx.js?v=18';
+import { sfx } from './audio.js?v=18';
 
 export function populate(s) {
   s.cafes = [[515,1710,2420,3420],[],[650],[],[],[],[700,1900]][G.mi]

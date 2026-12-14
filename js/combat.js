@@ -1,11 +1,11 @@
 // Bullets, thrown and fired projectiles, fire on the ground, and area blasts.
-import { G, GROUND, GRAV, W, rnd, overlap, propTop } from './world.js?v=17';
-import { S, spr } from './assets.js?v=17';
-import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=17';
-import { sfx } from './audio.js?v=17';
-import { hurtProp, propBox } from './props.js?v=17';
-import { TYPES } from './types.js?v=17';
-import { hitPlayer, playerBox } from './player.js?v=17';
+import { G, GROUND, GRAV, W, rnd, overlap, propTop } from './world.js?v=18';
+import { S, spr } from './assets.js?v=18';
+import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=18';
+import { sfx } from './audio.js?v=18';
+import { hurtProp, propBox } from './props.js?v=18';
+import { TYPES } from './types.js?v=18';
+import { hitPlayer, playerBox } from './player.js?v=18';
 
 export const isFoe = e => !e.dead && TYPES[e.k]?.enemy && !e.dying && !(e.delay > 0) && !e.passive;
 export const boxOf = e => TYPES[e.k].box(e);
@@ -82,7 +82,7 @@ export function drawBullets() {
     if (b.mine) {
       const c = b.pellet ? '#ffe0a0' : b.heavy ? '#ff9a3a' : '#fff2a0', th = b.heavy ? 3 : 2, len = b.pellet ? 4 : 7;
       ctx.fillStyle = c;
-      if (b.heavy && Math.abs(b.vx)>1 && Math.abs(b.vy)>1) {
+      if (Math.abs(b.vx)>1 && Math.abs(b.vy)>1) {
         for(let j=5;j>=0;j--)ctx.fillRect(x-j*Math.sign(b.vx)-1,y-j*Math.sign(b.vy)-1,th,th);
         ctx.fillStyle='#fff';ctx.fillRect(x-1,y-1,2,2);
       } else if (Math.abs(b.vx) >= Math.abs(b.vy)) { ctx.fillRect(x - (b.vx > 0 ? len - 1 : 0), y - 1, len, th); ctx.fillStyle = '#fff'; ctx.fillRect(x + (b.vx > 0 ? -1 : 0), y - 1, 2, 2); }
@@ -97,14 +97,16 @@ export function drawBullets() {
 // ---------- projectiles & fire (entities)
 TYPES.grenade = { // enemy stick grenade
   update(g) {
+    if(g.dead)return;
     g.t++; g.vy += GRAV; g.x += g.vx; g.y += g.vy;
     const gy = propTop(g.x, g.y - 8);
     if (g.y >= gy && g.vy > 0) { g.y = gy; if (g.bounces++ < 1) { g.vy = -g.vy * 0.4; g.vx *= 0.6; sfx.clank(); } else g.fuse = (g.fuse || 0) + 1; }
     // it lands, bounces once, then fizzes for half a second (time to step away) before it goes off
     let hit = g.fuse > 30;
-    if (g.t > 12 && !g.bounces) for (const pl of G.players) if (pl.active && !pl.dead && overlap({ x0: g.x - 3, x1: g.x + 3, y0: g.y - 3, y1: g.y + 3 }, playerBox(pl))) hit = true;
+    if(g.by)hit ||= G.ents.some(e=>isFoe(e) && overlap({x0:g.x-4,x1:g.x+4,y0:g.y-4,y1:g.y+4},boxOf(e)));
+    if (!g.by && g.t > 12 && !g.bounces) for (const pl of G.players) if (pl.active && !pl.dead && overlap({ x0: g.x - 3, x1: g.x + 3, y0: g.y - 3, y1: g.y + 3 }, playerBox(pl))) hit = true;
     if (g.fuse > 0 && g.fuse % 4 === 0) sparks(g.x, g.y - 8, 1, '#ffb040');
-    if (hit) { g.dead = true; boom(g.x, g.y, 1); blast(g.x, g.y - 10, 28, 0, { hurtsPlayers: true, src: 'grenade' }); }
+    if (hit) { g.dead = true; boom(g.x, g.y, 1); blast(g.x,g.y-10,g.by?43:28,g.by?9:0,{by:g.by,hurtsPlayers:!g.by,src:'grenade'}); }
   },
   draw(g) {
     const f = S.items.f[2]; const ctx = G.ctx;
@@ -160,13 +162,23 @@ TYPES.fire = {
 };
 TYPES.rocket = {
   update(r) {
-    r.t++; r.vx += Math.sign(r.vx) * 0.25; r.vx = Math.max(-9, Math.min(9, r.vx)); r.x += r.vx; r.y += r.vy;
+    r.t++;
+    if(r.y<G.cam.y-24 || r.t>180){r.dead=true;return}
+    const speed=Math.hypot(r.vx,r.vy);
+    const gain=Math.min(speed+.25,9)/speed;
+    r.vx*=gain;r.vy*=gain;r.x+=r.vx;r.y+=r.vy;
     if (r.t % 2 === 0) G.parts.push({ k: 'smoke', x: r.x - Math.sign(r.vx) * 10, y: r.y, vx: 0, vy: -0.2, t: 0, life: 30, sc: 0.35, light: true });
     let hit = r.y > GROUND || r.x > G.cam.x + W + 20 || r.x < G.cam.x - 20;
     for (const e of G.ents) if (isFoe(e) && overlap({ x0: r.x - 6, x1: r.x + 6, y0: r.y - 3, y1: r.y + 3 }, boxOf(e))) hit = true;
     for (const p of G.props) if (p.hp && !p.d.blastOnly && overlap({ x0: r.x - 6, x1: r.x + 6, y0: r.y - 3, y1: r.y + 3 }, propBox(p))) hit = true;
     if (hit) { r.dead = true; if (r.x > G.cam.x - 10 && r.x < G.cam.x + W + 10) { boom(r.x, r.y + 10, 1.2); blast(r.x, r.y, 40, 12, { by: r.by }); } }
   },
-  draw(r) { spr('items2', 4, r.x, r.y + 4, r.vx < 0, { anchor: 'center' }); },
+  draw(r) {
+    const c=G.ctx;
+    c.save();c.translate(Math.round(r.x-G.cam.x),Math.round(r.y-G.cam.y));
+    c.rotate(Math.atan2(r.vy,r.vx));
+    spr('items2',4,G.cam.x,G.cam.y+6);
+    c.restore();
+  },
 };
 export { dust };

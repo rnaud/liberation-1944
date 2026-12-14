@@ -1,6 +1,6 @@
 // The upper and lower sheets meet at the belt. Frame offsets affect paint only.
-import { S, spr } from './assets.js?v=17';
-import { G } from './world.js?v=17';
+import { S, spr } from './assets.js?v=18';
+import { G } from './world.js?v=18';
 
 export function body(sheet, key, legs, x, y, flip, hip, cut, opt = {}) {
   const dy = S.motion.f[legs].dy;
@@ -67,6 +67,19 @@ export function paintHero(p, sheet, key, legs) {
       c.rotate(.15 * Math.sin(phase) + p.vy * .026);
       spr('motion', p.ch === 'lucien' ? 'blue' : 'red', G.cam.x, G.cam.y, false, opts);
       c.restore();
+    }
+    if(sheet==='actions'){
+      // Keep long down-angled props that extend below the belt.
+      const f=S.actions.f[key],dy=offset(p,legs,f);
+      spr('motion',p.ch+legs,p.x,p.y,flip,opts);
+      spr(sheet,key,p.x,p.y+dy,flip,{...opts,crop:25});
+      if(f.ty>=f.ay-27){
+        const c=G.ctx;
+        c.save();c.beginPath();
+        c.rect(Math.round(p.x-G.cam.x)+(flip?-f.w:13),Math.round(p.y-G.cam.y)+dy-25,f.w-13,18);c.clip();
+        spr(sheet,key,p.x,p.y+dy,flip,{...opts,trim:f.ay-25});c.restore();
+      }
+      return;
     }
     const full = fullPose(p, legs);
     if (full) return spr(S.stride.f[full]?'stride':'cast',full,p.x-(p.shootT>=8?p.face:0),p.y,flip,opts);

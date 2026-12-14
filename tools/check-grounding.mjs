@@ -6,17 +6,17 @@ import {blank,load,bounds} from './atlas.mjs';
 globalThis.window=globalThis;
 globalThis.addEventListener=()=>{};
 globalThis.fetch=async()=>({ok:false});
-const {G,W,H,GROUND,propTop,surfaceAt}=await import('../js/world.js?v=17');
-const {S,IMG}=await import('../js/assets.js?v=17');
-const {buildMission,spawn}=await import('../js/missions.js?v=17');
-const {prepareStage,tickStage,drawStage,drawCrowd,lineUp}=await import('../js/stage.js?v=17');
-const {drawWater,holdSummit}=await import('../js/events.js?v=17');
-const {newPlayer,updatePlayer,sheetFor,drawPlayer,playerBox}=await import('../js/player.js?v=17');
-const {IN}=await import('../js/input.js?v=17');
-const {TYPES}=await import('../js/types.js?v=17');
-const {boom,updateParts}=await import('../js/fx.js?v=17');
-const {LANE}=await import('../js/enemies.js?v=17');
-const {bullet,updateBullets}=await import('../js/combat.js?v=17');
+const {G,W,H,GROUND,propTop,surfaceAt}=await import('../js/world.js?v=18');
+const {S,IMG}=await import('../js/assets.js?v=18');
+const {buildMission,spawn}=await import('../js/missions.js?v=18');
+const {prepareStage,tickStage,drawStage,drawCrowd,lineUp}=await import('../js/stage.js?v=18');
+const {drawWater,holdSummit}=await import('../js/events.js?v=18');
+const {newPlayer,updatePlayer,sheetFor,drawPlayer,playerBox}=await import('../js/player.js?v=18');
+const {IN}=await import('../js/input.js?v=18');
+const {TYPES}=await import('../js/types.js?v=18');
+const {boom,updateParts}=await import('../js/fx.js?v=18');
+const {LANE}=await import('../js/enemies.js?v=18');
+const {bullet,updateBullets}=await import('../js/combat.js?v=18');
 
 const file=n=>fileURLToPath(new URL('../assets/'+n,import.meta.url));
 for(const n of ['street','pageant','bursts','pedestrians','decks','props','destr','items','city','soldier','stride','motion',...['lucien','josette'].flatMap(ch=>[ch,ch+'_heavy',ch+'_shotgun',ch+'_rocket'])]){

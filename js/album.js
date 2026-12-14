@@ -1,12 +1,12 @@
 // One save slot shared with the native adapter. Accept the old plain high score.
-import { G, GROUND, W, addScore, popup } from './world.js?v=17';
-import { IN } from './input.js?v=17';
-import { spr, ui, IMG } from './assets.js?v=17';
-import { drawTextC } from './font.js?v=17';
-import { shadow } from './fx.js?v=17';
-import { updatePlayer, drawPlayer } from './player.js?v=17';
-import { makeProp, drawProps } from './props.js?v=17';
-import { sfx, setRoom } from './audio.js?v=17';
+import { G, GROUND, W, addScore, popup } from './world.js?v=18';
+import { IN } from './input.js?v=18';
+import { spr, ui, IMG } from './assets.js?v=18';
+import { drawTextC } from './font.js?v=18';
+import { shadow } from './fx.js?v=18';
+import { updatePlayer, drawPlayer } from './player.js?v=18';
+import { makeProp, drawProps } from './props.js?v=18';
+import { sfx, setRoom } from './audio.js?v=18';
 
 const grades = ['C','B','A','S'];
 export function finishMission(count) {
@@ -29,12 +29,12 @@ export function saveAlbum() {
   try { localStorage.setItem('liberation.hi', JSON.stringify({...G.album, score:G.hiscore})); } catch {}
 }
 export function doorX() { return [1440,936,1150,735,990,745,865][G.mi]; }
-const atDoor=p=>p.active && !p.out && !p.dead && !p.veh && p.ground &&
+const atDoor=p=>p.active && !p.out && !p.dead && !p.veh && !p.roll && p.ground &&
   Math.abs(p.x-doorX())<29 && Math.abs(p.y-GROUND)<4;
 export function updateDoor() {
   if (G.state !== 'play' || G.stage.visited || G.boss) return;
   const s = G.stage;
-  const near = G.players.find(p => atDoor(p) && IN[p.id].k.up && !IN[p.id].k.fire);
+  const near = G.players.find(p => atDoor(p) && IN[p.id].k.up && !IN[p.id].k.fire && !IN[p.id].k.lock && !IN[p.id].k.right && !IN[p.id].k.left);
   s.hold = near ? (s.hold || 0) + 1 : 0;
   if (s.hold < 10) return;
   // Freeze the exact street encounter. The room uses its own actors and collision list.
@@ -43,7 +43,7 @@ export function updateDoor() {
     saved[k] = G[k];
   s.room = {saved,t:0};setRoom(true);
   G.players = saved.players.filter(p=>p.active && !p.out && !p.dead).map(p=>({
-    ...p,veh:null,x:52+p.id*33,y:GROUND,vx:0,vy:0,ground:true,face:1,inv:0,moving:false,
+    ...p,veh:null,roll:0,recover:0,returning:false,strike:null,aimX:0,aimY:0,locked:false,vault:0,dodge:0,x:52+p.id*33,y:GROUND,vx:0,vy:0,ground:true,face:1,inv:0,moving:false,
     up:false,crouch:false,brake:0,turn:0,land:0,jumpBuffer:0,shootT:0,meleeT:0,throwT:0
   }));
   const ledge = makeProp(['pier','walk','awning'][G.mi%3],220);

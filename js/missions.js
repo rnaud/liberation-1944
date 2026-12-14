@@ -1,10 +1,10 @@
-import { specs, rideFloor } from './rides.js?v=17';
-import { districts } from './districts.js?v=17';
+import { specs, rideFloor } from './rides.js?v=18';
+import { districts } from './districts.js?v=18';
 // Each lists its scenery, its props, and a spawn script triggered as the camera's left edge passes `at`.
-import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=17';
-import { IMG } from './assets.js?v=17';
-import { makeProp } from './props.js?v=17';
-import { sfx, music, voice } from './audio.js?v=17';
+import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=18';
+import { IMG } from './assets.js?v=18';
+import { makeProp } from './props.js?v=18';
+import { sfx, music, voice } from './audio.js?v=18';
 
 export const MISSIONS = [
   {

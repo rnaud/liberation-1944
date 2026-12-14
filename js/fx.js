@@ -1,7 +1,7 @@
 // Visual effects: explosions, smoke, dust, impacts, muzzle flashes, debris, casings. Authored sprites where we have them.
-import { G, GROUND, GRAV, rnd, propTop } from './world.js?v=17';
-import { S, spr } from './assets.js?v=17';
-import { sfx } from './audio.js?v=17';
+import { G, GROUND, GRAV, rnd, propTop } from './world.js?v=18';
+import { S, spr } from './assets.js?v=18';
+import { sfx } from './audio.js?v=18';
 
 const P = (o) => G.parts.push({ t: 0, ...o });
 // Props keep moving independently of their owner, even when it has already gone.

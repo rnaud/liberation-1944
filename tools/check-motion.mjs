@@ -7,16 +7,16 @@ globalThis.window = globalThis;
 globalThis.addEventListener = () => {};
 globalThis.fetch = async () => ({ ok: false });
 
-const { G, GROUND } = await import('../js/world.js?v=17');
-const { S } = await import('../js/assets.js?v=17');
-const { newPlayer, updatePlayer } = await import('../js/player.js?v=17');
-const { IN } = await import('../js/input.js?v=17');
-const { stepPose, fullPose } = await import('../js/motion.js?v=17');
-const { TYPES } = await import('../js/types.js?v=17');
-const { buildMission, spawn } = await import('../js/missions.js?v=17');
-const { prepareStage, tickStage } = await import('../js/stage.js?v=17');
-await import('../js/enemies.js?v=17');
-const { updateDoor, roomStep, doorX, finishMission } = await import('../js/album.js?v=17');
+const { G, GROUND } = await import('../js/world.js?v=18');
+const { S } = await import('../js/assets.js?v=18');
+const { newPlayer, updatePlayer } = await import('../js/player.js?v=18');
+const { IN } = await import('../js/input.js?v=18');
+const { stepPose, fullPose } = await import('../js/motion.js?v=18');
+const { TYPES } = await import('../js/types.js?v=18');
+const { buildMission, spawn } = await import('../js/missions.js?v=18');
+const { prepareStage, tickStage } = await import('../js/stage.js?v=18');
+await import('../js/enemies.js?v=18');
+const { updateDoor, roomStep, doorX, finishMission } = await import('../js/album.js?v=18');
 assert.equal(G.hiscore,12500);
 for (const n of ['stride','pageant','cast','city','motion','street','props','destr','lucien','josette','soldier']) {
   S[n] = { f: JSON.parse(readFileSync(new URL('../assets/' + n + '.json', import.meta.url))).frames };
@@ -176,7 +176,7 @@ for (let i = 1; i >= 0; i--) {
   assert.equal(G.props.filter(q => q.n === 'pier').length, i);
 }
 // A high mounted hit should register on the upper hull and a low one on armour.
-const {bullet,updateBullets}=await import('../js/combat.js?v=17');
+const {bullet,updateBullets}=await import('../js/combat.js?v=18');
 G.cam.x=G.boss.x-180;
 for(const [height,damage] of [[34,1],[80,4]]){
   const before=G.boss.hp;
@@ -186,9 +186,9 @@ for(const [height,damage] of [[34,1],[80,4]]){
 console.log('Both heroes, grounded stride, jump arc, jump forgiveness, sentries, all seven rescue routes, train and collapsing piers passed.');
 
 // The gallery uses the same metadata as the in-game animation resolver.
-const {selectHero,tourInput,setupRush,nextMission,recordRun}=await import('../js/tour.js?v=17');
-const {hitPlayer,sheetFor}=await import('../js/player.js?v=17');
-const {holdSummit}=await import('../js/events.js?v=17');
+const {selectHero,tourInput,setupRush,nextMission,recordRun}=await import('../js/tour.js?v=18');
+const {hitPlayer,sheetFor}=await import('../js/player.js?v=18');
+const {holdSummit}=await import('../js/events.js?v=18');
 G.boss=null;G.lockX=null;G.state='play';
 for(const id of [0,1]){
   const p=hero(id);

@@ -6,7 +6,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node tools/check-motion.mjs && node tools/check-grounding.mjs",
+    "test": "node tools/check-motion.mjs && node tools/check-grounding.mjs && node tools/check-actions.mjs",
     "review": "node tools/review.mjs",
     "offline": "node tools/standalone.cjs"
   },

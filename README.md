@@ -7,7 +7,9 @@ Lucien and Josette fight across Paris in August 1944 in seven original run-and-g
 ## Controls
 - **Player 1:** arrows to move, `Z`/`J` fire, `X`/`K`/Space jump, `C`/`L` Molotov.
 - **Player 2:** press `2` to join, then WASD to move, `F` fire, `G` jump, `H` Molotov.
-- **Both players** can aim up, crouch with Down, or fire down while airborne. Crouch under high shots. A round that crosses your head still hits you. Firing next to a soldier swings the baguette.
+- **Both players** can aim up, crouch with Down, or fire down while airborne. Crouch under high shots. A round that crosses your head still hits you. Hold a horizontal direction with Up or airborne Down for diagonal fire. Hold Left Shift (P1), Q (P2) or RT to keep your aim while backpedaling. On touch, tap LOCK to toggle.
+- **Roll** with V, T or LT. Only the middle of the roll dodges ordinary rounds. Allow time to recover. Hold Up toward a high ledge as your jump peaks to pull yourself up.
+- **Close combat** changes with your stance. Fire beside a soldier to swing, rush while moving, sweep while low or kick while airborne. Press Throw near a live grenade to return it even if you're out of Molotovs.
 - **Drop or exit** with Down + Jump, E for player 1, R for player 2, or the left shoulder on a web gamepad. Touch shows DROP or EXIT when available. Dropping skips one surface and lands on the next. Down + Jump on the street still jumps.
 - **Pickups:** crates give the heavy MG (H), shotgun (S), bazooka (R) and more Molotovs (M).
 - **Other:** `P` pauses and `M` mutes. Two gamepads work, and touch devices get on-screen controls.
@@ -32,7 +34,7 @@ Completing a mission unlocks the next one. Use left and right on the title scree
 
 ### Scene and character checks
 
-Run `node tools/check-grounding.mjs` after installing the local npm packages. It renders the shipped sprites on a headless canvas and checks the contact points of moving platforms, actors, crates, the launch and the victory crowd. It also checks the sizes of the soldier's fall poses and distinguishes round aerial bursts from ground plumes. The mobile workflow runs it on pushes to main. See AGENTS.md for the visual checks.
+Run `node tools/check-grounding.mjs` after installing the local npm packages. It renders the shipped sprites on a headless canvas and checks the contact points of moving platforms, actors, crates, the launch and the victory crowd. It also checks the sizes of the soldier's fall poses and distinguishes round aerial bursts from ground plumes. The Game checks workflow runs it on pushes to main. See AGENTS.md for the visual checks.
 
 Run `node tools/grounding.mjs` from this directory to repack cached art under `art/raw/grounding/`. The flags `--generate` and `--normals` request missing Nano Banana 3 images and normal maps respectively and can incur charges. Fall registration lives in `tools/pack-edition.mjs`. Recheck the helmet measurements whenever the source drawings change.
 
