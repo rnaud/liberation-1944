@@ -23,3 +23,8 @@ for(const [i,id] of ['lucien','josette','marcel','camille'].entries()){
   fit(pic,s,sheet,f);
 }
 save(sheet,'assets/faces.png');fs.writeFileSync('assets/faces.json',JSON.stringify({frames})+'\n');
+
+// Reuse the red beret portrait for the browser tab and offline build.
+const icon=blank(78,78);
+icon.pixels=sheet.ctx.getImageData(frames.josette.x,0,78,78);
+save(icon,'assets/icon.png');
