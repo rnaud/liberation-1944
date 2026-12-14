@@ -1,6 +1,6 @@
 // Sprite atlases: <name>.png + <name>.json. Old sheets list frames in an array, new ones in a dict by name.
-import { G } from './world.js?v=22';
-import { register, solid, mirrored } from './lighting.js?v=22';
+import { G } from './world.js?v=23';
+import { register, solid, mirrored } from './lighting.js?v=23';
 export const S = {}, IMG = {};
 const V = 22;
 const loadImg = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('missing ' + src)); i.src = src; });

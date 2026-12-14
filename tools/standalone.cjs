@@ -23,6 +23,7 @@ const script = `<script>
 </script>`;
 if (!script.includes('i.src = url(src);')) throw Error('Image loader changed');
 const html = readFileSync(root + '/index.html', 'utf8')
+  .replace(/<!-- app-only -->[\s\S]*?<!-- \/app-only -->/g, '')
   .replace('href="assets/icon.png"', 'href="' + files['assets/icon.png'] + '"')
   .replace(/<a class="back".*?<\/a>/, '')
   .replace(/<script type="module".*?<\/script>/, () => script);

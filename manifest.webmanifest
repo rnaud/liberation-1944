@@ -1,0 +1,18 @@
+{
+  "name": "Libération — Paris 1944",
+  "short_name": "Libération",
+  "description": "Liberate seven districts of Paris in a solo or local co-op arcade campaign.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#0d0a10",
+  "theme_color": "#17111e",
+  "categories": ["games"],
+  "icons": [
+    { "src": "assets/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/app-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/app-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

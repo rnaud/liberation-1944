@@ -16,4 +16,6 @@ Use the project's Nano Banana 3 pipeline for pixel art. Keep credentials and the
 - Compare the foreground under the rail yard and Métro trains before and during a crossing. Check seated gunner direction against the shot while the driver steers away. Check both players remain visible on split heights. Inspect the first lift frame for a panorama jump and the last for matching feet.
 - Watch the district clips at normal speed and quarter speed in `review/index.html` after `npm run review`. Check continued play with `npm run campaign` and the four input strategies with `npm run balance`.
 
+After edits to shipped files, regenerate and commit `precache.js` with `npm run precache`. Run `npm run test:offline` for installation and offline changes.
+
 Run `npm test` from this directory. For visual changes, inspect rendered gameplay and the exported video when one is provided. A green test cannot establish that a pose looks natural.

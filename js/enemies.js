@@ -1,17 +1,17 @@
 // Enemies, hostages and pickups. Soldiers start off guard (eating, napping), die in several cartoon ways;
 // sidecars and trucks bring more of them; the bosses include two rail vehicles, a tank and the steam walker.
-import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=22';
-import { districtBoss,drawPart } from './encounters.js?v=22';
-import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=22';
-import { openRoute, breakPier } from './stage.js?v=22';
-import { civilian, march, windup } from './motion.js?v=22';
-import { S, spr } from './assets.js?v=22';
-import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=22';
-import { sfx, stopMusic, voice } from './audio.js?v=22';
-import { TYPES } from './types.js?v=22';
-import { bullet, blast } from './combat.js?v=22';
-import { playerBox, hitPlayer } from './player.js?v=22';
-import { makeProp } from './props.js?v=22';
+import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=23';
+import { districtBoss,drawPart } from './encounters.js?v=23';
+import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=23';
+import { openRoute, breakPier } from './stage.js?v=23';
+import { civilian, march, windup } from './motion.js?v=23';
+import { S, spr } from './assets.js?v=23';
+import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=23';
+import { sfx, stopMusic, voice } from './audio.js?v=23';
+import { TYPES } from './types.js?v=23';
+import { bullet, blast } from './combat.js?v=23';
+import { playerBox, hitPlayer } from './player.js?v=23';
+import { makeProp } from './props.js?v=23';
 
 // Enemy fire is readable and fair: ground shots fly flat above a crouched head (LANE), so crouching ducks under them and
 // jumping clears them; perched snipers aim down at you; and only a few enemy bullets may be in the air at once.

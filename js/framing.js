@@ -1,4 +1,4 @@
-import {G, H, clamp} from './world.js?v=22';
+import {G, H, clamp} from './world.js?v=23';
 
 // Keep both sets of feet in view. Ease upward only for a high tread or
 // a sustained jump. The arrival drop from above never pulls the camera.

@@ -1,11 +1,11 @@
-import { G, W } from './world.js?v=22';
-import { S, IMG, ui } from './assets.js?v=22';
-import { drawTextC } from './font.js?v=22';
-import { IN } from './input.js?v=22';
-import { sfx } from './audio.js?v=22';
+import { G, W } from './world.js?v=23';
+import { S, IMG, ui } from './assets.js?v=23';
+import { drawTextC } from './font.js?v=23';
+import { IN } from './input.js?v=23';
+import { sfx } from './audio.js?v=23';
 
-import {badge,attract} from './presentation.js?v=22';
-import {style} from './tactics.js?v=22';
+import {badge,attract} from './presentation.js?v=23';
+import {style} from './tactics.js?v=23';
 const modes=['CAMPAIGN','ARCADE','BOSS RUSH','GALLERY'];
 const names=['MONTMARTRE','LE METRO','LA SEINE','LES TOITS','LA GARE','LES VOUTES','TOUR EIFFEL'];
 const pins=[[270,46],[202,86],[177,149],[285,107],[237,64],[125,129],[70,146]];

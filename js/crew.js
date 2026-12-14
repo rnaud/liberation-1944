@@ -1,6 +1,6 @@
-import {G,GROUND,popup,addScore} from './world.js?v=22';
-import {sfx,voice} from './audio.js?v=22';
-import {resetActions} from './actions.js?v=22';
+import {G,GROUND,popup,addScore} from './world.js?v=23';
+import {sfx,voice} from './audio.js?v=23';
+import {resetActions} from './actions.js?v=23';
 
 export function assistTarget(p){
   if(!p || p.dead || p.out || p.veh || p.roll || !p.ground || G.state!=='play')return;

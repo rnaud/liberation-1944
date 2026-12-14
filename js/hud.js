@@ -1,13 +1,13 @@
 // HUD, banners, title, tally, game over and the ending.
-import { G, W, H } from './world.js?v=22';
-import { S, IMG, ui } from './assets.js?v=22';
-import { drawText, drawTextC, textWidth } from './font.js?v=22';
-import { portrait } from './presentation.js?v=22';
-import { assistTarget } from './crew.js?v=22';
-import { nearbyGrenade } from './actions.js?v=22';
-import { WEAPONS } from './player.js?v=22';
-import { TYPES } from './types.js?v=22';
-import { p2Joined, contextAction } from './input.js?v=22';
+import { G, W, H } from './world.js?v=23';
+import { S, IMG, ui } from './assets.js?v=23';
+import { drawText, drawTextC, textWidth } from './font.js?v=23';
+import { portrait } from './presentation.js?v=23';
+import { assistTarget } from './crew.js?v=23';
+import { nearbyGrenade } from './actions.js?v=23';
+import { WEAPONS } from './player.js?v=23';
+import { TYPES } from './types.js?v=23';
+import { p2Joined, contextAction } from './input.js?v=23';
 
 const ctx = () => G.ctx;
 function panel(x, y, w, h) { const c = ctx(); c.fillStyle = 'rgba(20,14,24,0.72)'; c.fillRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); }

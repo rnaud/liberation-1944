@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- app-only -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#17111e">
+<meta name="apple-mobile-web-app-title" content="Libération">
+<meta name="mobile-web-app-capable" content="yes">
+<script defer src="install.js"></script>
+<!-- /app-only -->
 <title>Libération 2.0 — Paris 1944</title>
 <link rel="icon" type="image/png" href="assets/icon.png">
 <meta name="description" content="An original run-and-gun arcade game: two French Resistance fighters liberate Paris, August 1944. Art by Nano Banana 3, lit in WebGL. Plays in the browser.">
@@ -35,11 +43,46 @@
   #touch [data-act=lock] {right:38vmin;bottom:19vmin}
   #touch [data-act=roll] {right:34vmin;bottom:5vmin}
   #touch [data-act=start] { right:0; top:-48vh; width:12vmin; height:7vmin; border-radius:3vmin; font-size:2.4vmin; }
+  #install, #install-help button {
+    color:#ffe59c; background:#17111ef5; border:1px solid #e6b754; border-radius:6px;
+    font:bold clamp(11px,1.8vmin,15px) system-ui,sans-serif; cursor:pointer;
+  }
+  #install {
+    position:fixed; top:max(2vmin,env(safe-area-inset-top)); left:max(2vmin,env(safe-area-inset-left));
+    display:grid; grid-template-columns:auto auto; gap:1px .55em; align-items:center;
+    padding:.5em .75em; text-align:left; box-shadow:0 2px 0 #070409;
+  }
+  #install[hidden], body.playing #install { display:none }
+  #install svg {grid-row:span 2;width:1.45em;height:1.45em}
+  #save-state {font-size:.85em;color:#e8e1f4;font-weight:500}
+  #install.ready #save-state {color:#95efb9}
+  #install-help {width:min(320px,76vw);background:#191320;color:#fff4dc;border:2px solid #efbe59;border-radius:9px;
+    padding:20px;font:15px/1.45 system-ui,sans-serif}
+  #install-help::backdrop {background:#0d0a10b8}
+  #install-help h2 {font-size:20px;color:#ffda80;margin:0}
+  #install-help button {padding:10px 18px}
+  #install-help form {text-align:right}
+  @media (max-width:550px) and (orientation:landscape) {
+    #install {padding:.35em .5em;left:4px;top:4px;font-size:10px}
+    #install svg {display:none}
+    #install {grid-template-columns:auto}
+  }
 </style>
 </head>
 <body>
 <canvas id="game" width="480" height="270"></canvas>
 <div id="touch"><div class="dpad"></div><div class="btns"><button data-act="fire">FEU</button><button data-act="jump">SAUT</button><button data-act="bomb">MOLO</button><button data-act="lock">LOCK</button><button data-act="roll">ROLL</button><button data-act="exit" hidden></button><button data-act="start">START</button></div></div>
-<script type="module" src="js/main.js?v=22"></script>
+<!-- app-only -->
+<button id="install" type="button" lang="en" hidden>
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v13m-6-6 6 6 6-6M3 15v6h18v-6"/></svg>
+  <span id="install-label">Install game</span><span id="save-state">Saving offline…</span>
+</button>
+<dialog id="install-help" lang="en" aria-labelledby="install-title">
+  <h2 id="install-title">Install Libération</h2>
+  <p id="instructions"></p><p id="save-detail" role="status"></p>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+<!-- /app-only -->
+<script type="module" src="js/main.js?v=23"></script>
 </body>
 </html>

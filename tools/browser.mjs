@@ -12,7 +12,7 @@ export async function inGame(test, options={}) {
   const executablePath=process.env.CHROME_PATH || (existsSync(localChrome) ? localChrome : undefined);
   const browser=await chromium.launch({executablePath,args:['--enable-unsafe-swiftshader','--mute-audio']});
   try {
-    const page=await browser.newPage({viewport:{width:960,height:540}, ...options});
+    const page=await browser.newPage({serviceWorkers:'block',viewport:{width:960,height:540}, ...options});
     const errors=[];
     page.on('pageerror',error=>errors.push(error.message));
     await page.route('**/*',async route=>{

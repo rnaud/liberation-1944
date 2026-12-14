@@ -4,6 +4,14 @@ Lucien and Josette fight across Paris in August 1944 in seven original run-and-g
 
 [Play in your browser](https://rnaud.github.io/liberation-1944/) · [Play without dynamic lighting](https://rnaud.github.io/liberation-1944/?light=0)
 
+## Install and play offline
+
+1. Open [Libération](https://rnaud.github.io/liberation-1944/) online and choose **Install game** at the top left of the title screen. The first visit saves about 26 MB. You can also play from the browser after saving.
+2. On iPhone or iPad use Safari’s **Share → Add to Home Screen** and enable **Open as Web App** if offered. In Safari on Mac choose **File → Add to Dock**.
+3. Launch from the new icon once while connected. Wait for **Ready offline** before disconnecting. The game saves all seven districts, solo and local co-op, music and voices.
+
+If the download fails, reconnect, check free space and choose **Retry download**. Clearing site data removes the offline copy and local progress. If your device frees up storage, launch online again to restore the game files. Updates download in the background when connected. Close all game tabs and app windows and reopen to switch to a completed update.
+
 ## Controls
 - **Player 1:** arrows to move, `Z`/`J` fire, `X`/`K`/Space jump, `C`/`L` Molotov.
 - **Player 2:** press `2` to join, then WASD to move, `F` fire, `G` jump, `H` Molotov.
@@ -132,12 +140,19 @@ node tools/standalone.cjs /tmp/Liberation.html
 
 The motion check runs without a browser on Node 22+. It covers the four characters, stride, crouching, jumps with and without fire, ledge grace, queued landings, sentry reactions, moving roofs, the pier transitions, all seven shortcut crossings, postcard collection, co-op rewards, save migration and ranking. Run `npm run review` to capture 43 deterministic gameplay segments, including all seven entrances and finales. Open `review/index.html` for frame stepping, full speed and quarter speed. The recorder uses Chrome on macOS or `CHROME_PATH` on other systems. You can also install the bundled browser version with `npx playwright-core install chromium`.
 
+### Offline releases
+
+GitHub Pages serves the files directly from this branch. After editing the web game, run `npm run precache` and commit the updated `precache.js`. It records the URLs and SHA-256 digests of the complete game. Regenerate the launcher icons from the existing portrait with `node tools/app-icons.mjs` whenever the portrait changes.
+
+Run `npm run test:offline` to check installability at a project subpath, reject an incomplete update and relaunch a temporary Chrome profile offline after clearing its HTTP cache. The test starts all seven missions, checks touch and co-op, and verifies local saves and audio. Set `LIVE_URL=https://rnaud.github.io/liberation-1944/` to check a deployment without simulating an update.
+
 ### Release checks
 
 Run these checks from the repository root with Node 22 or later, npm dependencies and Chrome installed.
 
 ```sh
 npm test
+npm run test:offline
 npm run review
 npm run campaign
 SEEDS=1944,2026,43 npm run balance

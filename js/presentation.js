@@ -1,6 +1,6 @@
-import {G,W,H} from './world.js?v=22';
-import {S,IMG,ui} from './assets.js?v=22';
-import {drawTextC,drawText} from './font.js?v=22';
+import {G,W,H} from './world.js?v=23';
+import {S,IMG,ui} from './assets.js?v=23';
+import {drawTextC,drawText} from './font.js?v=23';
 const ink='#151120',paper='#ffedc5',gold='#ffca58',blue='#93cfff';
 const briefs=[
  ['MONTMARTRE','Cut through the market.','Board the runaway tram.','Brake when the bell rings.'],

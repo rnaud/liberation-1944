@@ -1,12 +1,12 @@
 // Bullets, thrown and fired projectiles, fire on the ground, and area blasts.
-import { partHit } from './encounters.js?v=22';
-import { G, GROUND, GRAV, W, rnd, overlap, propTop, popup, addScore } from './world.js?v=22';
-import { S, spr } from './assets.js?v=22';
-import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=22';
-import { sfx } from './audio.js?v=22';
-import { hurtProp, propBox } from './props.js?v=22';
-import { TYPES } from './types.js?v=22';
-import { hitPlayer, playerBox } from './player.js?v=22';
+import { partHit } from './encounters.js?v=23';
+import { G, GROUND, GRAV, W, rnd, overlap, propTop, popup, addScore } from './world.js?v=23';
+import { S, spr } from './assets.js?v=23';
+import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=23';
+import { sfx } from './audio.js?v=23';
+import { hurtProp, propBox } from './props.js?v=23';
+import { TYPES } from './types.js?v=23';
+import { hitPlayer, playerBox } from './player.js?v=23';
 
 export const isFoe = e => !e.dead && TYPES[e.k]?.enemy && !e.dying && !(e.delay > 0) && !e.passive;
 export const boxOf = e => TYPES[e.k].box(e);

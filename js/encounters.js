@@ -1,8 +1,8 @@
-import {G,GROUND,clamp,nearestPlayer,popup,addScore} from './world.js?v=22';
-import {spr} from './assets.js?v=22';
-import {boom,loose,sparks,debris} from './fx.js?v=22';
-import {sfx} from './audio.js?v=22';
-import {spawn} from './missions.js?v=22';
+import {G,GROUND,clamp,nearestPlayer,popup,addScore} from './world.js?v=23';
+import {spr} from './assets.js?v=23';
+import {boom,loose,sparks,debris} from './fx.js?v=23';
+import {sfx} from './audio.js?v=23';
+import {spawn} from './missions.js?v=23';
 
 // A part is attached in local hull coordinates. Draw and hit detection
 // use the same centre even as the dirigible dives.

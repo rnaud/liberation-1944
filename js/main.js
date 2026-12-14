@@ -1,25 +1,25 @@
 // LIBÉRATION — Paris, août 1944. An original run-and-gun: two Resistance fighters, seven missions, Montmartre to the Eiffel Tower.
-import { verticalFrame } from './framing.js?v=22';
-import { briefing,credits } from './presentation.js?v=22';
-import { resetActions } from './actions.js?v=22';
-import { G, W, H, GROUND, propTop, addScore } from './world.js?v=22';
-import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=22';
-import { loadAll, spr } from './assets.js?v=22';
-import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=22';
-import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=22';
-import { TYPES } from './types.js?v=22';
-import { updateParts, drawParts, drawMarks, shadow } from './fx.js?v=22';
-import { updateProps, drawProps } from './props.js?v=22';
-import { updatePending, updateBullets, drawBullets } from './combat.js?v=22';
-import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=22';
-import { drawMachinery } from './enemies.js?v=22';
-import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=22';
-import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=22';
-import { drawTextC } from './font.js?v=22';
-import { holdSummit, drawWater } from './events.js?v=22';
-import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=22';
-import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=22';
-import { Dual, initGL, present, lightCount } from './lighting.js?v=22';
+import { verticalFrame } from './framing.js?v=23';
+import { briefing,credits } from './presentation.js?v=23';
+import { resetActions } from './actions.js?v=23';
+import { G, W, H, GROUND, propTop, addScore } from './world.js?v=23';
+import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=23';
+import { loadAll, spr } from './assets.js?v=23';
+import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=23';
+import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=23';
+import { TYPES } from './types.js?v=23';
+import { updateParts, drawParts, drawMarks, shadow } from './fx.js?v=23';
+import { updateProps, drawProps } from './props.js?v=23';
+import { updatePending, updateBullets, drawBullets } from './combat.js?v=23';
+import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=23';
+import { drawMachinery } from './enemies.js?v=23';
+import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=23';
+import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=23';
+import { drawTextC } from './font.js?v=23';
+import { holdSummit, drawWater } from './events.js?v=23';
+import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=23';
+import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=23';
+import { Dual, initGL, present, lightCount } from './lighting.js?v=23';
 
 // the world is drawn into albedo + normal canvases and lit in WebGL; HUD and screens go to an unlit ui canvas.
 // ?light=0 (or no WebGL) draws straight to the page canvas as before.
@@ -186,7 +186,13 @@ function drawShadows() {
 // troops climbing out of a truck walk behind it until they come round its bonnet
 const behindTruck = e => e.behind && !e.behind.dead && !e.dying && e.x > e.behind.x - 92 && e.x < e.behind.x + 96;
 const isBack = e => { const t = TYPES[e.k]; return t?.back || t?.behindProps || t?.boss || e.k === 'truck'; };
+let lastMode;
 function render() {
+  if(mode!==lastMode){
+    lastMode=mode;
+    document.body.classList.toggle('playing',mode==='game');
+    if(mode==='game')document.getElementById('install-help')?.close();
+  }
   if (lit) { nctx.setTransform(1, 0, 0, 1, 0, 0); nctx.globalAlpha = 1; nctx.fillStyle = '#8080ff'; nctx.fillRect(0, 0, W, H); ui.clearRect(0, 0, W, H); }
   if(mode==='game' && G.brief){
     G.ctx=ui;briefing();G.ctx=world;
@@ -258,5 +264,5 @@ window.__lib = {
 
 G.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('calm');
 setupTouch();
-loadAll(SHEETS, IMAGES).then(() => { G.mission = MISSIONS[0]; requestAnimationFrame(t => { last = t; loop(t); }); })
+loadAll(SHEETS, IMAGES).then(() => { G.mission = MISSIONS[0]; window.dispatchEvent(new Event('game-loaded')); requestAnimationFrame(t => { last = t; loop(t); }); })
   .catch(err => { ctx.fillStyle = '#fff'; ctx.font = '10px monospace'; ctx.fillText('Failed to load: ' + err.message, 10, 20); console.error(err); });

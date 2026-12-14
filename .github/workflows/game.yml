@@ -17,6 +17,7 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm test
       - run: npx playwright-core install --with-deps chromium
+      - run: npm run test:offline
       - run: npm run review
       - run: npm run balance
       - run: npm run campaign
