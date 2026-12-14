@@ -42,4 +42,9 @@ await inGame(async page=>{
 });
 mkdirSync('review',{recursive:true});
 writeFileSync('review/balance-'+skill+'.json',JSON.stringify(runs,null,2));
+if(skill===1 && seeds.includes(1944)){
+  const wins=mode=>runs.filter(r=>r.seed===1944 && r.mode===mode && r.won).length;
+  assert(wins('hold')<=1 && wins('board')<=2,'Holding forward is too effective');
+  assert(wins('solo')>=6 && wins('duo')>=6,'Active play became too difficult');
+}
 assert(runs.every(r=>r.t>0 && r.progress>=0));

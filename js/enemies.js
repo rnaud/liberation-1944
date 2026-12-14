@@ -1,16 +1,17 @@
 // Enemies, hostages and pickups. Soldiers start off guard (eating, napping), die in several cartoon ways;
 // sidecars and trucks bring more of them; the bosses include two rail vehicles, a tank and the steam walker.
-import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=20';
-import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=20';
-import { openRoute, breakPier } from './stage.js?v=20';
-import { civilian, march, windup } from './motion.js?v=20';
-import { S, spr } from './assets.js?v=20';
-import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=20';
-import { sfx, stopMusic, voice } from './audio.js?v=20';
-import { TYPES } from './types.js?v=20';
-import { bullet, blast } from './combat.js?v=20';
-import { playerBox, hitPlayer } from './player.js?v=20';
-import { makeProp } from './props.js?v=20';
+import { G, GROUND, GRAV, W, rnd, pick, overlap, surfaceAt, propTop, nearestPlayer, addScore, popup, onScreen } from './world.js?v=21';
+import { districtBoss,drawPart } from './encounters.js?v=21';
+import { style, react, pose as reaction, guardTop, order, shaken } from './tactics.js?v=21';
+import { openRoute, breakPier } from './stage.js?v=21';
+import { civilian, march, windup } from './motion.js?v=21';
+import { S, spr } from './assets.js?v=21';
+import { boom, dust, smoke, sparks, debris, muzzle, loose, wreckage } from './fx.js?v=21';
+import { sfx, stopMusic, voice } from './audio.js?v=21';
+import { TYPES } from './types.js?v=21';
+import { bullet, blast } from './combat.js?v=21';
+import { playerBox, hitPlayer } from './player.js?v=21';
+import { makeProp } from './props.js?v=21';
 
 // Enemy fire is readable and fair: ground shots fly flat above a crouched head (LANE), so crouching ducks under them and
 // jumping clears them; perched snipers aim down at you; and only a few enemy bullets may be in the air at once.
@@ -332,14 +333,14 @@ function bossDeath(e, big, cx = e.x) {
   if (e.dying === 46 || e.dying === 104) wreckage(cx + (e.dying === 46 ? -15 : 21), e.y - 16, true);
   if (e.dying === 120) { boom(cx, e.y - 60, 2.2); G.hitstop = 10; }
   if (e.dying % 5 === 0) smoke(cx + rnd(-big * 0.6, big * 0.6), e.y - rnd(70, 110), rnd(0.9, 1.4));
-  const beat=[12,15,21,0,11,0,8][G.mi];
+  const beat=[12,15,21,15,11,16,8][G.mi];
   if(e.dying<114 && !(e.dying%beat)){
-    loose(['district15','finale6','finale11','','finale5','','finale7'][G.mi],cx,e.y-90,rnd(-3,2),-5);
+    loose(['district15','finale6','finale11','finale6','finale5','district15','finale7'][G.mi],cx,e.y-90,rnd(-3,2),-5);
     if(G.mi===2)debris(cx-68,GROUND,12,['#96def4','#f0faff']);
     if(G.mi===4)smoke(cx-67,127,1.7,true);
     if(G.mi===6)sparks(cx+rnd(-95,90),99,15,'#ffe8a0');
   }
-  if(e.dying===124){popup(cx-156,GROUND-59,['MON MOULIN !','MES BILLETS !','A LA NAGE !','','EN RETARD !','','OH LA LA !'][G.mi]);sfx.thwack()}
+  if(e.dying===124){popup(cx-156,GROUND-59,['MON MOULIN !','MES BILLETS !','A LA NAGE !','MON BALLON !','EN RETARD !','TOUT EST NOYE !','OH LA LA !'][G.mi]);sfx.thwack()}
   if (e.dying === (G.mi===6?207:170)) G.onBossDown?.();
   if (e.dying === 235 && e.k === 'tank') e.dead = true;
 }
@@ -596,11 +597,16 @@ TYPES.mill={
     if(e.st==='bell' && !e.dying && (e.t>>2)%2)glint(e.x-86,GROUND-13);
   }
 };
+const handlers={bossDeath,bossHurt,aimed,flat,glint};
+TYPES.dirigible=districtBoss(true,handlers);
+TYPES.pump=districtBoss(false,handlers);
 export function drawMachinery(e){
   const x=e.x+(e.k==='tank'?100:0),t=e.dying||0, rail=e.k==='draisine';
-  const y=e.y-(e.k==='mill'?86:rail?101:111);
+  const air=e.k==='dirigible',pump=e.k==='pump';
+  const y=e.y-(air?20:pump?105:e.k==='mill'?86:rail?101:111);
   const c=G.ctx;
-  if(t<68){
+  drawPart(e);
+  if(!air && !pump && t<68){
     const dx=e.k==='mill'?-75:rail?27:57;
     const dy=e.k==='mill'?18:rail?21:51;
     c.save();c.translate(Math.round(x+dx-G.cam.x),Math.round(e.y-dy-G.cam.y));
@@ -612,5 +618,5 @@ export function drawMachinery(e){
   const flight=Math.min(1,Math.max(0,(t-48)/76));
   const dx=flight*145, rise=4*flight*(1-flight)*(G.mi===6?115:86);
   const f=t>123?3:t>48?2:t||e.flash>1||e.st==='enter'?1:0;
-  if(t<212)spr('pageant','finale'+f,x-18-dx,(y+11)*(1-flight)+GROUND*flight-rise+Math.sin(e.t/7)*2,true,{sc:.73});
+  if(t<212)spr('pageant','finale'+f,x+(air?10:-18)-dx,(y+11)*(1-flight)+GROUND*flight-rise+Math.sin(e.t/7)*2,true,{sc:.73});
 }

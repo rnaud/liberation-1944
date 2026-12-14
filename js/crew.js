@@ -1,6 +1,6 @@
-import {G,GROUND,popup,addScore} from './world.js?v=20';
-import {sfx} from './audio.js?v=20';
-import {resetActions} from './actions.js?v=20';
+import {G,GROUND,popup,addScore} from './world.js?v=21';
+import {sfx} from './audio.js?v=21';
+import {resetActions} from './actions.js?v=21';
 
 export function assistTarget(p){
   if(!p || p.dead || p.out || p.veh || p.roll || !p.ground || G.state!=='play')return;
@@ -30,7 +30,7 @@ export function enterSeat(p,v){
     sfx.bell();
     return false;
   }
-  v.rider=p;v.passenger=G.stats.rescued>0;
+  v.pressure=0;v.rider=p;v.passenger=G.stats.rescued>0;
   return true;
 }
 export function leaveSeat(p,emergency=false){

@@ -1,10 +1,11 @@
-import { specs, rideFloor } from './rides.js?v=20';
-import { districts } from './districts.js?v=20';
+import { attachPart } from './encounters.js?v=21';
+import { specs, rideFloor } from './rides.js?v=21';
+import { districts } from './districts.js?v=21';
 // Each lists its scenery, its props, and a spawn script triggered as the camera's left edge passes `at`.
-import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=20';
-import { IMG } from './assets.js?v=20';
-import { makeProp } from './props.js?v=20';
-import { sfx, music, voice } from './audio.js?v=20';
+import { G, W, GROUND, rnd, propTop, topsAt } from './world.js?v=21';
+import { IMG } from './assets.js?v=21';
+import { makeProp } from './props.js?v=21';
+import { sfx, music, voice } from './audio.js?v=21';
 
 export const MISSIONS = [
   {
@@ -95,13 +96,16 @@ export function spawn(s) {
   if (s.lock) G.lockX = cam.x;
   if (s.type === 'sidecar') { G.ents.push({ k: 'sidecar', x: cam.x + W + 70, y: GROUND + 2, hp: 12, t: 0, cd: 70, delay: s.delay || 0 }); sfx.engine(); return; }
   if (s.type === 'truck') { G.ents.push({ k: 'truck', x: cam.x + W + 100, y: GROUND + 2, hp: 30, t: 0, st: 'enter', troops: s.troops || 3, dropped: 0, stopX: cam.x + W - 110 }); return; }
-  if (s.type==='mill' || s.type === 'walker' || s.type === 'tank' || s.type === 'draisine') {
-    const b = s.type==='mill'?{k:'mill',x:s.x,y:GROUND,hp:105,max:105}:s.type === 'walker' ? { k:'walker', x:s.x, y:GROUND, hp:235, max:235, phase:0 } : s.type === 'tank'
+  if (s.type==='dirigible' || s.type==='pump' || s.type==='mill' || s.type === 'walker' || s.type === 'tank' || s.type === 'draisine') {
+    const b = s.type==='dirigible'?{k:s.type,x:s.x,y:158,hp:108,max:108,phase:0}:
+      s.type==='pump'?{k:s.type,x:s.x,y:GROUND,hp:156,max:156,phase:0}:
+      s.type==='mill'?{k:'mill',x:s.x,y:GROUND,hp:105,max:105}:s.type === 'walker' ? { k:'walker', x:s.x, y:GROUND, hp:235, max:235, phase:0 } : s.type === 'tank'
       ? { k: 'tank', x: s.x, y: GROUND + 2, hp: 320, max: 320 }
       : { k: 'draisine', x: s.x, y: GROUND + 2, hp: G.mi === 1 ? 190 : 230, max: G.mi === 1 ? 190 : 230 };
     Object.assign(b, { t: 0, st: 'enter', cd: 90, flash: 0, anim: 0 });
+    attachPart(b);
     G.lockX = cam.x; G.boss = b; G.ents.push(b); sfx.alarm(); music('boss'); voice('danger');
-    G.banner = { text: 'DANGER!', sub: s.type==='mill'?'LE MOULIN FOU':s.type === 'walker' ? 'LE LEVIATHAN' : s.type === 'tank' ? 'CHAR LOURD' : G.mi===4 ? 'LA LOCOMOTIVE' : 'DRAISINE BLINDEE', t: 0, warn: true };
+    G.banner = { text: 'DANGER!', sub: s.type==='pump'?'LA POMPE NOIRE':s.type==='dirigible'?'LE DIRIGEABLE':s.type==='mill'?'LE MOULIN FOU':s.type === 'walker' ? 'LE LEVIATHAN' : s.type === 'tank' ? 'CHAR LOURD' : G.mi===4 ? 'LA LOCOMOTIVE' : 'DRAISINE BLINDEE', t: 0, warn: true };
     return;
   }
   const e = { gait:Math.abs(Math.floor(s.x/31))%3, k: s.type, x: s.x, y: GROUND, vx: 0, vy: 0, t: 0, st: 'idle', hp: 1, face: -1, cd: rnd(30, 90), flash: 0, delay: s.delay || 0, anim: rnd(0, 60) | 0, nade: !!s.nade };

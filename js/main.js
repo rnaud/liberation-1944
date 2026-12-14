@@ -1,23 +1,23 @@
 // LIBÉRATION — Paris, août 1944. An original run-and-gun: two Resistance fighters, seven missions, Montmartre to the Eiffel Tower.
-import { resetActions } from './actions.js?v=20';
-import { G, W, H, GROUND, propTop, addScore } from './world.js?v=20';
-import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=20';
-import { loadAll, spr } from './assets.js?v=20';
-import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=20';
-import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=20';
-import { TYPES } from './types.js?v=20';
-import { updateParts, drawParts, shadow } from './fx.js?v=20';
-import { updateProps, drawProps } from './props.js?v=20';
-import { updatePending, updateBullets, drawBullets } from './combat.js?v=20';
-import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=20';
-import { drawMachinery } from './enemies.js?v=20';
-import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=20';
-import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=20';
-import { drawTextC } from './font.js?v=20';
-import { holdSummit, drawWater } from './events.js?v=20';
-import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=20';
-import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=20';
-import { Dual, initGL, present, lightCount } from './lighting.js?v=20';
+import { resetActions } from './actions.js?v=21';
+import { G, W, H, GROUND, propTop, addScore } from './world.js?v=21';
+import { selectHero, setupRush, nextMission, recordRun, tourInput, drawTour } from './tour.js?v=21';
+import { loadAll, spr } from './assets.js?v=21';
+import { initAudio, music, stopMusic, toggleMute, voice, setRoom, sfx, audioState, tapMix } from './audio.js?v=21';
+import { IN, poll, sys, setP2, p2Joined, setupTouch } from './input.js?v=21';
+import { TYPES } from './types.js?v=21';
+import { updateParts, drawParts, shadow } from './fx.js?v=21';
+import { updateProps, drawProps } from './props.js?v=21';
+import { updatePending, updateBullets, drawBullets } from './combat.js?v=21';
+import { newPlayer, updatePlayer, drawPlayer } from './player.js?v=21';
+import { drawMachinery } from './enemies.js?v=21';
+import { MISSIONS, buildMission, spawn, drawBackground } from './missions.js?v=21';
+import { drawHUD, drawTitle, drawTally, drawOver, drawEnding } from './hud.js?v=21';
+import { drawTextC } from './font.js?v=21';
+import { holdSummit, drawWater } from './events.js?v=21';
+import { prepareStage, tickStage, drawStage, drawCrowd, lineUp } from './stage.js?v=21';
+import { finishMission, saveAlbum, updateDoor, roomStep, drawRoom, roomLabels, drawDoor, doorLabel } from './album.js?v=21';
+import { Dual, initGL, present, lightCount } from './lighting.js?v=21';
 
 // the world is drawn into albedo + normal canvases and lit in WebGL; HUD and screens go to an unlit ui canvas.
 // ?light=0 (or no WebGL) draws straight to the page canvas as before.
@@ -148,7 +148,8 @@ function update() {
   tickStage(T.win);
   for (const p of G.players) updatePlayer(p);
   for (const e of G.ents) {
-    TYPES[e.k]?.update?.(e);
+    if(e.stun>0 && !e.dying){e.stun--;if(e.flash)e.flash--}
+    else TYPES[e.k]?.update?.(e);
     if (!TYPES[e.k]?.boss && e.x < G.cam.x - 160 && !e.rider && !e.trainGuard) e.dead = true;
   }
   G.ents = G.ents.filter(e => !e.dead);
@@ -235,7 +236,7 @@ function loop(t) {
 window.__lib = {
   G, get players() { return G.players; }, get ents() { return G.ents; }, get cam() { return G.cam; }, get state() { return G.state; }, get mode() { return mode; },
   start(two = false) { startGame(two); }, mission(i) { startMission(i); },
-  warp(x) { G.cam.x = x; G.spawns = G.spawns.filter(s => s.at >= x - 60 || s.lock || s.type === 'mill' || s.type === 'walker' || s.type === 'tank' || s.type === 'draisine'); for (const p of G.players) { p.x = x + 80 + p.id * 30; p.y = -20; } },
+  warp(x) { G.cam.x = x; G.spawns = G.spawns.filter(s => s.at >= x - 60 || s.lock || s.type==='dirigible' || s.type==='pump' || s.type === 'mill' || s.type === 'walker' || s.type === 'tank' || s.type === 'draisine'); for (const p of G.players) { p.x = x + 80 + p.id * 30; p.y = -20; } },
   god() { for (const p of G.players) { p.god = true; p.inv = 0; } },
   get p2() { return p2Joined; }, speed: 1, get lit() { return lit; }, lights: () => lightCount(), scene: null, audio: () => audioState(),
   record(ms) { return new Promise(ok => { const r = new MediaRecorder(tapMix()), ch = []; r.ondataavailable = e => ch.push(e.data); r.onstop = () => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.readAsDataURL(new Blob(ch, { type: r.mimeType })); }; r.start(); setTimeout(() => r.stop(), ms); }); },

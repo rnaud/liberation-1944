@@ -1,8 +1,8 @@
-import { G, GROUND, W, nearestPlayer, onScreen, popup } from './world.js?v=20';
-import { spr, IMG } from './assets.js?v=20';
-import { loose, debris, shadow } from './fx.js?v=20';
-import { civilian } from './motion.js?v=20';
-import { sfx } from './audio.js?v=20';
+import { G, GROUND, W, nearestPlayer, onScreen, popup } from './world.js?v=21';
+import { spr, IMG } from './assets.js?v=21';
+import { loose, debris, shadow } from './fx.js?v=21';
+import { civilian } from './motion.js?v=21';
+import { sfx } from './audio.js?v=21';
 
 export function bistroStep(s){
   for(const f of s.cafes){

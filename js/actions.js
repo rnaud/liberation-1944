@@ -1,8 +1,8 @@
 // Input intentions and action clocks, in 60 Hz simulation ticks.
-import { G } from './world.js?v=20';
-import { S, spr } from './assets.js?v=20';
-import { dust } from './fx.js?v=20';
-import { sfx } from './audio.js?v=20';
+import { G } from './world.js?v=21';
+import { S, spr } from './assets.js?v=21';
+import { dust } from './fx.js?v=21';
+import { sfx } from './audio.js?v=21';
 
 export function resetActions(p) {
   p.roll=p.recover=p.aimY=p.aimX=0;

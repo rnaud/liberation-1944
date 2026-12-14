@@ -1,6 +1,6 @@
 // Per-player input: keyboard (shared), gamepads 0/1, and on-screen touch controls for player 1.
-import { G, GROUND } from './world.js?v=20';
-import { initAudio } from './audio.js?v=20';
+import { G, GROUND } from './world.js?v=21';
+import { initAudio } from './audio.js?v=21';
 const raw = new Set(), pressed = new Set(), touchPress = new Set();
 const momentary = new Set(['fire', 'bomb', 'jump', 'exit', 'roll', 'start']);
 const ACTIONS = ['left', 'right', 'up', 'down', 'fire', 'jump', 'bomb', 'exit', 'roll', 'lock', 'start'];

@@ -1,17 +1,17 @@
 // The two Resistance fighters: movement, frame-by-frame animation, weapons, Molotovs, baguette, and riding the Traction.
-import { trailer } from './routes.js?v=20';
-import { assistTarget,revive,cool,warm,driveCar,enterSeat,leaveSeat,syncCrew,wantsExit } from './crew.js?v=20';
-import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=20';
-import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=20';
-import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=20';
-import { S, spr } from './assets.js?v=20';
-import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=20';
-import { sfx, voice } from './audio.js?v=20';
-import { IN } from './input.js?v=20';
-import { TYPES } from './types.js?v=20';
-import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=20';
-import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=20';
-import { makeProp } from './props.js?v=20';
+import { trailer } from './routes.js?v=21';
+import { assistTarget,revive,cool,warm,driveCar,enterSeat,leaveSeat,syncCrew,wantsExit } from './crew.js?v=21';
+import { aim, actionRise, actionStart, angled, angleFrame, drawAction, nearbyGrenade, resetActions, rollSpeed, specialPose } from './actions.js?v=21';
+import { G, GROUND, GRAV, W, rnd, overlap, surfaceAt, propTop, popup } from './world.js?v=21';
+import { CROUCH_HEIGHT, stepPose, paintHero, offset, fullPose, shoulder } from './motion.js?v=21';
+import { S, spr } from './assets.js?v=21';
+import { dust, muzzle, shell, boom, smoke, sparks, wreckage } from './fx.js?v=21';
+import { sfx, voice } from './audio.js?v=21';
+import { IN } from './input.js?v=21';
+import { TYPES } from './types.js?v=21';
+import { bullet, isFoe, boxOf, hurt, blast } from './combat.js?v=21';
+import { specs, rideFloor, drive, park, rideAim, drawRide, board, wreck } from './rides.js?v=21';
+import { makeProp } from './props.js?v=21';
 
 const BAKED = new Set(['shoot0', 'shoot1', 'up1', 'crouch1', 'jumpdown']); // frames with the muzzle flash painted in
 // the weapon in hand: <hero>_<weapon> sheets hold every gun-holding pose; idle breaths use the base pose, and
@@ -345,7 +345,21 @@ function updateCar(pl, k, hit) {
   v.springV = ((v.springV || 0) - .22 * (v.spring || 0) + (v.bounce === 6 ? 1.9 : 0)) * .78;
   v.spring = (v.spring || 0) + v.springV;
   const minX = G.cam.x + r, maxX = G.cam.x + W - r; pl.x = Math.max(minX, Math.min(maxX, pl.x));
-  if (G.boss && !G.boss.dying) { const fx = TYPES[G.boss.k].front(G.boss) - r + 4; if (pl.x > fx) pl.x = fx; }
+  if(G.boss && !G.boss.dying){
+    const fx=TYPES[G.boss.k].front(G.boss)-r+4;
+    pl.x=Math.min(pl.x,fx);
+    // A sustained bumper collision crushes the vehicle. Always signal
+    // before damage and leave enough time to reverse, brake or jump.
+    const pinned=G.difficulty && G.boss.st!=='enter' && !G.boss.stun &&
+      pl.x>=fx-5 && pl.ground && !v.emergency && Math.abs(v.speed)>.35;
+    v.pressure=pinned?(v.pressure||0)+1:0;
+    if(v.pressure===8){sfx.bell();popup(pl.x,pl.y-84,v.model==='tram'?'BRAKE !':'BACK UP !')}
+    if(v.pressure>8 && !(v.pressure%5))sparks(fx+r-4,pl.y-18,4);
+    if(v.pressure>=(G.difficulty===2?34:50)){
+      v.pressure=0;hitPlayer(pl,'ram');
+      if(!pl.veh)return;
+    }
+  }
   for (const e of G.ents) if ((e.k === 'mg' || e.k === 'truck') && pl.y>158 && !e.dying && pl.x > e.x - (e.k === 'truck' ? 124 : 70) && pl.x < e.x + 20) pl.x = e.x - (e.k === 'truck' ? 124 : 70);
   const floor=rideFloor(v.model);
   pl.ground=false;

@@ -1,6 +1,6 @@
 // Encounters are authored in world coordinates. Mobile arrivals use camera triggers.
-import { W } from './world.js?v=20';
-function district(number, sub, panorama, light, sound, end, props, script, final = 'wave') {
+import { W } from './world.js?v=21';
+function district(number, sub, panorama, light, sound, end, props, script, final) {
   return {
     name: 'MISSION ' + number, sub, panorama, light, sound, end, final, props,
     dark: light === 'metro', mid: [], midPar: 0,
@@ -15,13 +15,14 @@ function district(number, sub, panorama, light, sound, end, props, script, final
       const arrival = (at,type,opt) => S(at,type,0,opt);
       script({cast,rescue,pair,guard,arrival});
       if(number===4){
-        for(const [i,dx] of [350,204,420,272,150,390].entries())
-          S(end-W,'soldier',end-W+dx,{lock:i===0,delay:i*39,parachute:true,drift:i*2});
-      } else if (final === 'wave') {
-        S(end-W,'officer',end-164,{lock:true,onTop:true});
-        for(const [i,dx] of [342,276,420,300,376,204].entries())
-          S(end-W,'soldier',end-W+dx,{enter:true,delay:i*46,nade:i===4});
-      } else S(end-W, final, end+120);
+        for(const [i,dx] of [300,380,160].entries())
+          S(end-W-430,'soldier',end-W-430+dx,{delay:i*33,parachute:true,drift:i*2});
+      }
+      if(number===6){
+        S(end-W-490,'officer',end-W-110);
+        S(end-W-460,'soldier',end-W-90,{nade:true});
+      }
+      S(end-W,final,end+120);
     },
   };
 }
@@ -36,7 +37,7 @@ export const districts = [
     guard(1510); guard(1620,{onTop:true}); rescue(1745,'bombs');
     guard(1883,{onTop:true}); guard(2100,{enter:true}); pair(2210);
     rescue(2460,'rocket'); guard(2670,{onTop:true}); guard(2730,{nade:true}); rescue(2850,'heavy');
-  }),
+  },'dirigible'),
   district(5,'LA GARE DE TRIAGE','yard','day',1,3690,[
     ['crates',380],['cratesOld',740],['drum',900],['walk',1180],['cart',1570],
     ['drum',1760],['crates',2070],['sand',2300],['walk',2480],['crates',2680],
@@ -59,7 +60,7 @@ export const districts = [
     rescue(1490,'shotgun'); cast(1590,'officer'); guard(1740); guard(1800,{enter:true});
     cast(2040,'mg'); guard(2190,{onTop:true}); rescue(2298,'bombs');
     guard(2440,{enter:true,nade:true}); guard(2580,{onTop:true}); rescue(2690,'rocket');
-  }),
+  },'pump'),
   district(7,'CHAMP DE MARS - 25 AOUT 1944','tour','dusk',2,3540,[
     ['lamp',110],['cart',420],['car',680],['drum',780],['lamp',940],['awning',1120],
     ['lamp',1520],['barricade',1610],['car',1840],['drum',1920],['lamp',2120],

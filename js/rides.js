@@ -1,8 +1,8 @@
-import { G, GROUND, popup, clamp } from './world.js?v=20';
-import { S, spr } from './assets.js?v=20';
-import { fleet } from './tour.js?v=20';
-import { loose, sparks, debris } from './fx.js?v=20';
-import { sfx } from './audio.js?v=20';
+import { G, GROUND, popup, clamp } from './world.js?v=21';
+import { S, spr } from './assets.js?v=21';
+import { fleet } from './tour.js?v=21';
+import { loose, sparks, debris } from './fx.js?v=21';
+import { sfx } from './audio.js?v=21';
 
 // Acceleration, coasting and suspension vary independently of the hero.
 // The launch rides the river below the footpath. Its physics, boarding

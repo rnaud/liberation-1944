@@ -1,12 +1,12 @@
 // HUD, banners, title, tally, game over and the ending.
-import { G, W, H } from './world.js?v=20';
-import { S, IMG, ui } from './assets.js?v=20';
-import { drawText, drawTextC, textWidth } from './font.js?v=20';
-import { assistTarget } from './crew.js?v=20';
-import { nearbyGrenade } from './actions.js?v=20';
-import { WEAPONS } from './player.js?v=20';
-import { TYPES } from './types.js?v=20';
-import { p2Joined, contextAction } from './input.js?v=20';
+import { G, W, H } from './world.js?v=21';
+import { S, IMG, ui } from './assets.js?v=21';
+import { drawText, drawTextC, textWidth } from './font.js?v=21';
+import { assistTarget } from './crew.js?v=21';
+import { nearbyGrenade } from './actions.js?v=21';
+import { WEAPONS } from './player.js?v=21';
+import { TYPES } from './types.js?v=21';
+import { p2Joined, contextAction } from './input.js?v=21';
 
 const ctx = () => G.ctx;
 function panel(x, y, w, h) { const c = ctx(); c.fillStyle = 'rgba(20,14,24,0.72)'; c.fillRect(x, y, w, h); c.fillStyle = '#ffe27a'; c.fillRect(x, y, w, 1); c.fillRect(x, y + h - 1, w, 1); }
@@ -80,7 +80,7 @@ export function drawHUD(clearTime) {
     c.fillStyle='#19111f';c.fillRect(0,0,W,h);c.fillRect(0,H-h,W,h);
     if(h>18){
       drawTextC(c,G.banner?.sub || TYPES[b.k].name,240,9,'#ffdc84');
-      drawTextC(c,['LA CLOCHE !   SAUTE !','ATTENTION AU DEPART !','A COUVERT !','','EN VOITURE !','','DERNIER ETAGE !'][G.mi],240,253,'#fff');
+      drawTextC(c,['LA CLOCHE !   SAUTE !','ATTENTION AU DEPART !','A COUVERT !','AIM UP AT THE FAN','EN VOITURE !','JUMP THE FLOOD','DERNIER ETAGE !'][G.mi],240,253,'#fff');
     }
   }else if (G.banner) {
     const bn = G.banner;
@@ -88,12 +88,17 @@ export function drawHUD(clearTime) {
     if (!bn.warn || (bn.t >> 3) % 2) drawTextC(c, bn.text.slice(0, n), W / 2, y, bn.warn ? '#ff5030' : bn.win ? '#ffffff' : '#ffcf5c', sc, '#1a1020');
     if (bn.sub && bn.t > bn.text.length * 3 + 10) drawTextC(c, bn.sub, W / 2, y + 26, '#ffffff', 1);
   }
+  const labels=[];
   for (const p of G.popups) {
     const half=Math.ceil(textWidth(p.text)/2)+4;
     const x=Math.round(p.x-G.cam.x);
     if(x < -half || x > W+half)continue;
-    const y=Math.max(44,Math.round(p.y-G.cam.y-p.t*.4));
-    drawTextC(c,p.text,Math.max(half,Math.min(W-half,x)),y,p.c,1);
+    let y=Math.max(54,Math.round(p.y-G.cam.y-p.t*.4));
+    const cx=Math.max(half,Math.min(W-half,x));
+    while(y<230 && labels.some(l=>Math.abs(l.x-cx)<l.half+half && Math.abs(l.y-y)<11))y+=11;
+    if(y>=230)continue;
+    labels.push({x:cx,y,half});
+    drawTextC(c,p.text,cx,y,p.c,1);
   }
   if (G.state === 'clear' && clearTime > 12) drawTextC(c, 'MISSION COMPLETE!', W / 2, 90, '#ffcf5c', 3, '#1a1020');
 }

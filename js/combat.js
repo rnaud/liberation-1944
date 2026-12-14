@@ -1,11 +1,12 @@
 // Bullets, thrown and fired projectiles, fire on the ground, and area blasts.
-import { G, GROUND, GRAV, W, rnd, overlap, propTop } from './world.js?v=20';
-import { S, spr } from './assets.js?v=20';
-import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=20';
-import { sfx } from './audio.js?v=20';
-import { hurtProp, propBox } from './props.js?v=20';
-import { TYPES } from './types.js?v=20';
-import { hitPlayer, playerBox } from './player.js?v=20';
+import { partHit } from './encounters.js?v=21';
+import { G, GROUND, GRAV, W, rnd, overlap, propTop } from './world.js?v=21';
+import { S, spr } from './assets.js?v=21';
+import { boom, impact, sparks, smoke, dust, debris } from './fx.js?v=21';
+import { sfx } from './audio.js?v=21';
+import { hurtProp, propBox } from './props.js?v=21';
+import { TYPES } from './types.js?v=21';
+import { hitPlayer, playerBox } from './player.js?v=21';
 
 export const isFoe = e => !e.dead && TYPES[e.k]?.enemy && !e.dying && !(e.delay > 0) && !e.passive;
 export const boxOf = e => TYPES[e.k].box(e);
@@ -54,7 +55,8 @@ export function updateBullets() {
           // approach, jumping, or flying over the lower armour.
           const armour=b.mounted && TYPES[e.k].boss;
           const high=armour && b.y<e.y-62;
-          hurt(e,armour ? (high?4:1) : b.dmg, Math.sign(b.vx)||1,'gun',b.by);
+          const weak=TYPES[e.k].boss && partHit(e,b);
+          hurt(e,weak ? Math.max(4,b.dmg*2) : armour ? (high?4:1) : b.dmg, Math.sign(b.vx)||1,'gun',b.by);
           impact(b.x,b.y);
           const metal=TYPES[e.k].metal;
           sparks(b.x,b.y,high?6:2,high?'#ffcf5c':metal?'#fff':'#ffd27a');

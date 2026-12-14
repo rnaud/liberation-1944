@@ -1,10 +1,10 @@
-import {G,GROUND,moveLedge,nearestPlayer,onScreen,popup,addScore} from './world.js?v=20';
-import {spr} from './assets.js?v=20';
-import {sfx} from './audio.js?v=20';
-import {TYPES} from './types.js?v=20';
-import {bullet} from './combat.js?v=20';
-import {boom,debris,dust,sparks,smoke} from './fx.js?v=20';
-import {spawn} from './missions.js?v=20';
+import {G,GROUND,moveLedge,nearestPlayer,onScreen,popup,addScore} from './world.js?v=21';
+import {spr} from './assets.js?v=21';
+import {sfx} from './audio.js?v=21';
+import {TYPES} from './types.js?v=21';
+import {bullet} from './combat.js?v=21';
+import {boom,debris,dust,sparks,smoke} from './fx.js?v=21';
+import {spawn} from './missions.js?v=21';
 
 function deck(x,y,r){
   const b={x,x0:x-r,x1:x+r,n:'roof',tops:[y],top:y,transient:true,d:{}};

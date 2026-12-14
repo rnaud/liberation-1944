@@ -22,7 +22,7 @@ Use Up and Down at the title to select Campaign, Arcade, Boss Rush or Gallery. E
 
 - Campaign allows continues and mission select. Local co-op tracks each player's rescues and knockouts. Saving everyone and finding the card change the crowd and the ending.
 - Arcade starts from Montmartre on one credit. Consecutive infantry knockouts less than two seconds apart build a multiplier up to five.
-- Boss Rush is a single credit against the sweeper, armoured railcar, tank, locomotive and steam walker. Each fight starts with fresh supplies. The two challenge modes keep separate team records.
+- Boss Rush is a single credit against the sweeper, armoured railcar, tank, dirigible, locomotive, flood pump and steam walker. Each fight starts with fresh supplies. The two challenge modes keep separate team records.
 - Press C and H on the title to cycle the first and second fighters. Two different postcards unlock Marcel's high jump. Four unlock Camille's fast run.
 - Land on a vehicle or press Down beside it. Hold Up and fire straight up. Add Left or Right to fire diagonally. Mounted shots hitting the upper part of a boss deal four times the damage of a low hit. Back off when a boss signals a charge. Heavy impacts take at least a third of a vehicle’s health. The sidecar accelerates quickly, the armoured half-track takes more hits, the tram brakes with Left, the launch coasts and the plane climbs with Jump. Up also lifts the plane while you are not firing. Drive all six, including the original Traction, to fill the gallery.
 
@@ -35,6 +35,10 @@ Hold Down alongside an occupied vehicle to join as gunner. The driver steers, ju
 - The half-track fires from the roof and heats up quickly. The tram pulls a carriage with a walkable roof.
 - The launch and plane face rivals on the water and in the air. A disabled plane glides down before ejecting the crew.
 - In the Métro, drop through the open train roof to reach the passenger compartment.
+
+### Boss encounters
+
+Look for a glowing fan or pressure gauge. Breaking it interrupts a boss briefly. The dirigible dives over Belleville and calls in parachutists. The pump below Paris floods the arena, then vents for double damage. Stay clear of the front of a charging boss. If the vehicle starts to spark against the hull, brake, jump or reverse.
 
 ## The postcard album
 

@@ -1,16 +1,16 @@
 // Moving scenery and optional high paths. All timing belongs to the simulation.
-import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=20';
-import { traffic,drawTraffic } from './routes.js?v=20';
-import { preparePost, drawPost, reinforcements } from './tactics.js?v=20';
-import { bistroStep, bistroDraw } from './bistro.js?v=20';
-import { setupEvents, tickEvents, drawEvents } from './events.js?v=20';
-import { spawn } from './missions.js?v=20';
-import { populate, streetStep, drawLife } from './streetlife.js?v=20';
-import { civilian } from './motion.js?v=20';
-import { spr, IMG } from './assets.js?v=20';
-import { makeProp, breakProp } from './props.js?v=20';
-import { sfx } from './audio.js?v=20';
-import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=20';
+import { G, W, GROUND, moveLedge, popup, nearestPlayer } from './world.js?v=21';
+import { traffic,drawTraffic } from './routes.js?v=21';
+import { preparePost, drawPost, reinforcements } from './tactics.js?v=21';
+import { bistroStep, bistroDraw } from './bistro.js?v=21';
+import { setupEvents, tickEvents, drawEvents } from './events.js?v=21';
+import { spawn } from './missions.js?v=21';
+import { populate, streetStep, drawLife } from './streetlife.js?v=21';
+import { civilian } from './motion.js?v=21';
+import { spr, IMG } from './assets.js?v=21';
+import { makeProp, breakProp } from './props.js?v=21';
+import { sfx } from './audio.js?v=21';
+import { shadow, debris, sparks, smoke, wreckage } from './fx.js?v=21';
 
 export function prepareStage() {
   G.stage = { hulks:[], crossings: [80, 1010, 1990], trains: [], rescued: false, crowd: [] };
@@ -86,6 +86,11 @@ export function breakPier() {
 // Preserve left/right order even when the heroes finish on top of one
 // another. Walk them into the open space beside the wreck before saluting.
 export function lineUp(){
+  // Leave the crowd its own stretch of deck once the crew disembarks.
+  G.ents=G.ents.filter(e=>e.k!=='traction');
+  for(const p of G.players)if(p.active && p.dead && !p.out){
+    Object.assign(p,{dead:0,ground:false,vy:0,x:Math.max(G.cam.x+20,Math.min(G.cam.x+W-20,p.x))});
+  }
   const cast=G.players.filter(p=>p.active&&!p.out&&!p.dead).sort((a,b)=>a.x-b.x);
   for(const [i,p] of cast.entries()){
     if(p.veh){

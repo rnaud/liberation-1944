@@ -1,10 +1,10 @@
 // Set pieces use world coordinates so a second player can take the lower route.
-import { G, W, GROUND, moveLedge, onScreen, popup, clamp } from './world.js?v=20';
-import { IN } from './input.js?v=20';
-import { spr, IMG } from './assets.js?v=20';
-import { smoke, debris, dust, sparks, loose } from './fx.js?v=20';
-import { sfx } from './audio.js?v=20';
-import { spawn } from './missions.js?v=20';
+import { G, W, GROUND, moveLedge, onScreen, popup, clamp } from './world.js?v=21';
+import { IN } from './input.js?v=21';
+import { spr, IMG } from './assets.js?v=21';
+import { smoke, debris, dust, sparks, loose } from './fx.js?v=21';
+import { sfx } from './audio.js?v=21';
+import { spawn } from './missions.js?v=21';
 
 const top=(x,y,w,key)=>({n:'roof',transient:true,d:{},x,x0:x-w/2,x1:x+w/2,top:y,tops:[y],key});
 const over=(p,b)=>p.x>b.x0 && p.x<b.x1;
@@ -13,7 +13,7 @@ function cue(text,sub){G.banner={text,sub,t:0,small:true};sfx.bell()}
 export function setupEvents(s){
   s.spans=[];s.water=290;s.elevation=0;
   if(G.mi===2)s.water=241;
-  if(G.run===2)return;
+  if(G.run===2){if(G.mi===5)tide(s);return}
   if(G.mi===2){
     // The bridge occupies a dedicated stretch between the crates and the sandbags.
     for(const x of [2160,2312,2464,2616])s.spans.push(top(x,183,153,'bridge'));
@@ -53,7 +53,7 @@ function tide(s){
     s.water=241;
   }else if(G.mi===5 && G.cam.x>750){
     if(!s.flood){s.flood=1;cue('LA CRUE !','JUMP BETWEEN PONTOONS')}
-    s.water=G.lockX==null?Math.max(179,s.water-.118):Math.min(290,s.water+1);
+    if(!s.surge)s.water=G.lockX==null?Math.max(179,s.water-.118):Math.min(290,s.water+1);
   }
   for(const p of G.players){
     p.wading=!p.veh && s.water<214 && p.y>s.water;
@@ -99,6 +99,10 @@ export function holdSummit(){
   return false;
 }
 export function tickEvents(s){
+  if(s.surge){
+    s.surge--;s.water=Math.max(186,s.water-3);
+    if(!s.surge)s.water=245;
+  }
   for(const h of s.hulks)if(h.y<GROUND)h.y=Math.min(GROUND,h.y+(h.vy+=.3));
   if(G.run===2)return;
   if(G.mi===2 || G.mi===3){
